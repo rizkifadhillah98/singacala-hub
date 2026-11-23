@@ -1,12 +1,14 @@
 const fs = require('fs');
 const path = require('path');
 
-const dataDir = fs.existsSync(path.join(__dirname, '../data'))
-  ? path.join(__dirname, '../data')
-  : path.join(__dirname, 'data');
+const fixturesDir = path.join(__dirname, 'fixtures');
+const fixturesData = fs.existsSync(path.join(fixturesDir, 'pekan9_jadwal_dan_hasil.json'))
+  ? JSON.parse(fs.readFileSync(path.join(fixturesDir, 'pekan9_jadwal_dan_hasil.json'), 'utf-8'))
+  : JSON.parse(fs.readFileSync(path.join(__dirname, '../data/jadwal_dan_hasil.json'), 'utf-8'));
 
-const fixturesData = JSON.parse(fs.readFileSync(path.join(dataDir, 'jadwal_dan_hasil.json'), 'utf-8'));
-const standingsAll = JSON.parse(fs.readFileSync(path.join(dataDir, 'klasemen.json'), 'utf-8'));
+const standingsAll = fs.existsSync(path.join(fixturesDir, 'pekan9_klasemen.json'))
+  ? JSON.parse(fs.readFileSync(path.join(fixturesDir, 'pekan9_klasemen.json'), 'utf-8'))
+  : JSON.parse(fs.readFileSync(path.join(__dirname, '../data/klasemen.json'), 'utf-8'));
 
 const CLUB_NAME_CANONICAL = {
   'PERSIKU KUDUS': 'PERSIKU',

@@ -15,13 +15,19 @@ const __dirname = path.dirname(__filename);
 async function runTests() {
   console.log('=== TEST SUITE: PSGC ODDS & MATHEMATICAL CALCULATIONS ===\n');
 
-  // Load official data directly for test fixture
-  const klasemenData = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/klasemen.json'), 'utf8'));
-  const fixturesData = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/jadwal_dan_hasil.json'), 'utf8'));
+  // Load isolated baseline fixtures for test fixture (decoupled from live data/ files)
+  const klasemenData = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/pekan9_klasemen.json'), 'utf8'));
+  const fixturesData = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/pekan9_jadwal_dan_hasil.json'), 'utf8'));
   const grupAKlasemen = klasemenData.find(g => g.grup === 'Grup A').klasemen;
 
   // Import target module
-  const { calculatePsgcOdds } = await import('../public/js/modules/psgc-odds.js');
+  const {
+    calculatePsgcOdds,
+    renderFeaturedMatchPreviewHtml,
+    renderCompactFixtureCard,
+    PSGC_TACTICAL_PREVIEWS,
+    getTacticalPreview
+  } = await import('../public/js/modules/psgc-odds.js');
 
   // --------------------------------------------------------------------------
   // [Test 1] Hero Metrics & Standings Accuracy
@@ -194,6 +200,74 @@ async function runTests() {
   assert.strictEqual(updatedOdds.fixtures.length, 8, 'Finished Pekan 10 must be removed from remaining fixtures list');
   assert.strictEqual(updatedOdds.fixtures[0].pekan, 11, 'First remaining fixture must now be Pekan 11');
   console.log('✓ Dynamic Pekan 10 FT update verified: 17 left (8 R2 + 9 R3), 8 remaining fixture cards');
+
+  // --------------------------------------------------------------------------
+  // [Test 7] Featured Matchday Preview Metadata, Probabilities & HTML Renderers
+  // --------------------------------------------------------------------------
+  console.log('\n[Test 7] Testing Featured Matchday Preview Metadata & Generator...');
+  const firstFixture = odds.fixtures[0]; // Pekan 10 at baseline
+  assert.ok(firstFixture, 'Must have at least one remaining fixture for preview');
+  assert.strictEqual(firstFixture.pekan, 10, 'First remaining fixture must be Pekan 10');
+
+  // Verify tactical preview metadata exists
+  assert.ok(firstFixture.tacticalPreview, 'First fixture must have tacticalPreview metadata');
+  assert.ok(firstFixture.tacticalPreview.tacticalNarrative.id.length > 50, 'Must have detailed tactical narrative (ID)');
+  assert.ok(firstFixture.tacticalPreview.tacticalNarrative.en.length > 50, 'Must have detailed tactical narrative (EN)');
+  assert.strictEqual(firstFixture.tacticalPreview.psgcKeyPlayer.name, 'Ilham Zusril', 'Pekan 10 PSGC key player must be Ilham Zusril');
+  assert.strictEqual(firstFixture.tacticalPreview.oppKeyPlayer.name, 'Shodai Nishikawa', 'Pekan 10 opponent key player must be Shodai Nishikawa');
+
+  // Verify single-match Poisson probability estimation
+  assert.ok(firstFixture.matchProbabilities, 'First fixture must have matchProbabilities');
+  const { psgcWin, draw, oppWin } = firstFixture.matchProbabilities;
+  assert.ok(typeof psgcWin === 'number' && typeof draw === 'number' && typeof oppWin === 'number', 'Probabilities must be numbers');
+  const probSum = +(psgcWin + draw + oppWin).toFixed(1);
+  assert.strictEqual(probSum, 100.0, `Match probability sum must be 100.0%, got ${probSum}%`);
+  assert.ok(psgcWin > 30.0, `PSGC home win probability vs P10 should be significant, got ${psgcWin}%`);
+
+  // Verify team stats comparison data
+  assert.ok(firstFixture.teamStats, 'First fixture must have teamStats');
+  assert.ok(firstFixture.teamStats.psgc && firstFixture.teamStats.opp, 'Must have stats for both PSGC and opponent');
+  assert.strictEqual(firstFixture.teamStats.psgc.main, 9, 'PSGC baseline matches played must be 9');
+
+  // Verify all 9 Putaran 2 opponents have curated tactical previews
+  for (let pekan = 10; pekan <= 18; pekan++) {
+    const preview = PSGC_TACTICAL_PREVIEWS[pekan];
+    assert.ok(preview, `Must have curated tactical preview for Pekan ${pekan}`);
+    assert.ok(preview.tacticalNarrative.id, `Pekan ${pekan} must have ID narrative`);
+    assert.ok(preview.tacticalNarrative.en, `Pekan ${pekan} must have EN narrative`);
+    assert.ok(preview.psgcKeyPlayer.name, `Pekan ${pekan} must have PSGC key player`);
+    assert.ok(preview.oppKeyPlayer.name, `Pekan ${pekan} must have opponent key player`);
+  }
+
+  // Verify Featured Matchday HTML generator
+  const featuredHtmlId = renderFeaturedMatchPreviewHtml(firstFixture, odds.hero, 'id');
+  assert.ok(featuredHtmlId.includes('psgc-featured-preview-card'), 'Must contain .psgc-featured-preview-card');
+  assert.ok(featuredHtmlId.includes('LAGA BERIKUTNYA'), 'Must contain LAGA BERIKUTNYA badge in ID');
+  assert.strictEqual(featuredHtmlId.includes('psgc-feat-players'), false, 'Key players block must be removed from HTML');
+  assert.strictEqual(featuredHtmlId.includes('Pemain Kunci yang Patut Diwaspadai'), false, 'Key players heading must not be rendered');
+  assert.ok(featuredHtmlId.includes('psgc-prob-bar-track'), 'Must render probability track bar');
+  assert.ok(featuredHtmlId.includes('form-badges-wrap'), 'Must render .form-badges-wrap container matching standings style');
+  assert.ok(featuredHtmlId.includes('form-circle'), 'Must render .form-circle badges matching standings style');
+  assert.ok(featuredHtmlId.includes('latest'), 'Must include .latest dot class on newest match badge');
+  assert.ok(featuredHtmlId.includes('5 Laga Terakhir'), 'Must render "5 Laga Terakhir" label in ID');
+
+  // Zero emojis check in generated HTML
+  const forbiddenEmojis = ['🔥', '⭐', '⚽', '🎯', '🚨', '⚠️', '📈', '📉', '🏆', '🎮', '📌', '🎲', '✈️', '🌙', '⚖️'];
+  forbiddenEmojis.forEach(emoji => {
+    assert(!featuredHtmlId.includes(emoji), `Forbidden emoji "${emoji}" found in featured HTML!`);
+  });
+
+  const featuredHtmlEn = renderFeaturedMatchPreviewHtml(firstFixture, odds.hero, 'en');
+  assert.ok(featuredHtmlEn.includes('NEXT MATCHDAY FOCUS'), 'Must contain NEXT MATCHDAY FOCUS badge in EN');
+  assert.strictEqual(featuredHtmlEn.includes('Key Players to Watch'), false, 'EN Key players heading must not be rendered');
+  assert.ok(featuredHtmlEn.includes('Last 5'), 'Must render "Last 5" label in EN');
+
+  // Verify Compact Match Card HTML generator
+  const compactHtml = renderCompactFixtureCard(odds.fixtures[1], odds.hero, 'id');
+  assert.ok(compactHtml.includes('psgc-compact-card'), 'Must contain .psgc-compact-card');
+  assert.ok(compactHtml.includes('PSIS SEMARANG'), 'Must render Pekan 11 opponent name');
+
+  console.log('✓ Featured Matchday Preview verified: curated narratives, key players, Poisson probabilities, bilingual HTML');
 
   console.log('\n=== ALL PSGC CALCULATION UNIT TESTS PASSED 100%! ===');
 }
