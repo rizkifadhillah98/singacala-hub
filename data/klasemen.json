@@ -17,10 +17,10 @@
         "gd": 11,
         "poin": 26,
         "form": [
-          "W",
           "D",
           "W",
           "D",
+          "W",
           "W"
         ]
       },
@@ -47,6 +47,27 @@
       },
       {
         "posisi": 3,
+        "klub": "PSIS SEMARANG",
+        "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/20.png",
+        "catatanPenalti": -1,
+        "main": 11,
+        "menang": 6,
+        "seri": 3,
+        "kalah": 2,
+        "gf": 18,
+        "ga": 9,
+        "gd": 9,
+        "poin": 20,
+        "form": [
+          "W",
+          "W",
+          "D",
+          "L",
+          "D"
+        ]
+      },
+      {
+        "posisi": 4,
         "klub": "PERSIKAD",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/2208194.png",
         "catatanPenalti": 0,
@@ -64,27 +85,6 @@
           "W",
           "D",
           "L"
-        ]
-      },
-      {
-        "posisi": 4,
-        "klub": "PSIS SEMARANG",
-        "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/20.png",
-        "catatanPenalti": -1,
-        "main": 10,
-        "menang": 5,
-        "seri": 3,
-        "kalah": 2,
-        "gf": 14,
-        "ga": 8,
-        "gd": 6,
-        "poin": 17,
-        "form": [
-          "W",
-          "W",
-          "D",
-          "L",
-          "D"
         ]
       },
       {
@@ -176,20 +176,20 @@
         "klub": "PSGC Ciamis",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/204.png",
         "catatanPenalti": 0,
-        "main": 10,
+        "main": 11,
         "menang": 2,
         "seri": 1,
-        "kalah": 7,
-        "gf": 9,
-        "ga": 17,
-        "gd": -8,
+        "kalah": 8,
+        "gf": 10,
+        "ga": 21,
+        "gd": -11,
         "poin": 7,
         "form": [
           "L",
           "L",
           "L",
           "L",
-          "D"
+          "L"
         ]
       },
       {
@@ -221,6 +221,27 @@
     "klasemen": [
       {
         "posisi": 1,
+        "klub": "KENDAL TORNADO FC",
+        "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/2408179.png",
+        "catatanPenalti": -1,
+        "main": 11,
+        "menang": 7,
+        "seri": 4,
+        "kalah": 0,
+        "gf": 27,
+        "ga": 5,
+        "gd": 22,
+        "poin": 24,
+        "form": [
+          "W",
+          "W",
+          "W",
+          "D",
+          "D"
+        ]
+      },
+      {
+        "posisi": 2,
         "klub": "PS BARITO PUTERA",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/133.png",
         "catatanPenalti": 0,
@@ -241,7 +262,7 @@
         ]
       },
       {
-        "posisi": 2,
+        "posisi": 3,
         "klub": "PERSELA LAMONGAN",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/31.png",
         "catatanPenalti": -1,
@@ -259,27 +280,6 @@
           "L",
           "W",
           "D"
-        ]
-      },
-      {
-        "posisi": 3,
-        "klub": "KENDAL TORNADO FC",
-        "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/2408179.png",
-        "catatanPenalti": -1,
-        "main": 10,
-        "menang": 6,
-        "seri": 4,
-        "kalah": 0,
-        "gf": 26,
-        "ga": 5,
-        "gd": 21,
-        "poin": 21,
-        "form": [
-          "W",
-          "W",
-          "D",
-          "D",
-          "W"
         ]
       },
       {
@@ -305,6 +305,27 @@
       },
       {
         "posisi": 5,
+        "klub": "PERSIPURA JAYAPURA",
+        "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/58.png",
+        "catatanPenalti": -1,
+        "main": 11,
+        "menang": 5,
+        "seri": 2,
+        "kalah": 4,
+        "gf": 24,
+        "ga": 16,
+        "gd": 8,
+        "poin": 16,
+        "form": [
+          "W",
+          "L",
+          "W",
+          "L",
+          "W"
+        ]
+      },
+      {
+        "posisi": 6,
         "klub": "DELTRAS FC",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/35.png",
         "catatanPenalti": 0,
@@ -322,27 +343,6 @@
           "L",
           "L",
           "D"
-        ]
-      },
-      {
-        "posisi": 6,
-        "klub": "PERSIPURA JAYAPURA",
-        "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/58.png",
-        "catatanPenalti": -1,
-        "main": 10,
-        "menang": 4,
-        "seri": 2,
-        "kalah": 4,
-        "gf": 22,
-        "ga": 16,
-        "gd": 6,
-        "poin": 13,
-        "form": [
-          "L",
-          "W",
-          "L",
-          "W",
-          "W"
         ]
       },
       {
@@ -392,19 +392,19 @@
         "klub": "PERSIBA",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/41.png",
         "catatanPenalti": -4,
-        "main": 10,
+        "main": 11,
         "menang": 2,
         "seri": 0,
-        "kalah": 8,
+        "kalah": 9,
         "gf": 8,
-        "ga": 20,
-        "gd": -12,
+        "ga": 21,
+        "gd": -13,
         "poin": 2,
         "form": [
           "L",
-          "W",
-          "W",
           "L",
+          "W",
+          "W",
           "L"
         ]
       },
@@ -413,13 +413,13 @@
         "klub": "PSBS BIAK",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/181.png",
         "catatanPenalti": -4,
-        "main": 10,
+        "main": 11,
         "menang": 0,
         "seri": 0,
-        "kalah": 10,
+        "kalah": 11,
         "gf": 3,
-        "ga": 51,
-        "gd": -48,
+        "ga": 53,
+        "gd": -50,
         "poin": -4,
         "form": [
           "L",
