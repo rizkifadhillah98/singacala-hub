@@ -17,10 +17,10 @@
         "gd": 11,
         "poin": 26,
         "form": [
-          "D",
           "W",
           "D",
           "W",
+          "D",
           "W"
         ]
       },
@@ -29,20 +29,20 @@
         "klub": "PSMS MEDAN",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/1.png",
         "catatanPenalti": 0,
-        "main": 10,
-        "menang": 6,
+        "main": 11,
+        "menang": 7,
         "seri": 3,
         "kalah": 1,
-        "gf": 25,
+        "gf": 28,
         "ga": 8,
-        "gd": 17,
-        "poin": 21,
+        "gd": 20,
+        "poin": 24,
         "form": [
+          "W",
           "D",
           "W",
           "W",
-          "W",
-          "D"
+          "W"
         ]
       },
       {
@@ -61,9 +61,9 @@
         "form": [
           "W",
           "W",
+          "W",
           "D",
-          "L",
-          "D"
+          "L"
         ]
       },
       {
@@ -92,20 +92,20 @@
         "klub": "SEMEN PADANG FC",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/5.png",
         "catatanPenalti": -1,
-        "main": 10,
+        "main": 11,
         "menang": 4,
-        "seri": 3,
+        "seri": 4,
         "kalah": 3,
-        "gf": 10,
-        "ga": 8,
+        "gf": 12,
+        "ga": 10,
         "gd": 2,
-        "poin": 14,
+        "poin": 15,
         "form": [
+          "D",
           "L",
           "D",
           "W",
-          "W",
-          "D"
+          "W"
         ]
       },
       {
@@ -155,17 +155,17 @@
         "klub": "ADHYAKSA FC BEKASI",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/1817798767.png",
         "catatanPenalti": 0,
-        "main": 10,
+        "main": 11,
         "menang": 1,
-        "seri": 5,
+        "seri": 6,
         "kalah": 4,
-        "gf": 9,
-        "ga": 9,
+        "gf": 11,
+        "ga": 11,
         "gd": 0,
-        "poin": 8,
+        "poin": 9,
         "form": [
-          "L",
           "D",
+          "L",
           "D",
           "D",
           "D"
@@ -197,17 +197,17 @@
         "klub": "PERSIKU",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/49.png",
         "catatanPenalti": -2,
-        "main": 10,
+        "main": 11,
         "menang": 1,
         "seri": 1,
-        "kalah": 8,
+        "kalah": 9,
         "gf": 8,
-        "ga": 31,
-        "gd": -23,
+        "ga": 34,
+        "gd": -26,
         "poin": 2,
         "form": [
-          "W",
           "L",
+          "W",
           "L",
           "L",
           "L"
