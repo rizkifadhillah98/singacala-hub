@@ -3,7 +3,7 @@
 // ==========================================================================
 
 import { state } from './modules/state.js';
-import { formatTimestamp, buildFormMap } from './modules/utils.js';
+import { formatTimestamp, buildFormMap, normalizeDataLogos } from './modules/utils.js';
 import { applyI18n, setupLanguageSwitcher, t } from './modules/i18n.js';
 import { renderStandingsTable, setupTableSorting, initProgressionTabs, renderProgressionChart } from './modules/standings.js';
 import {
@@ -142,6 +142,9 @@ export async function loadInitialData() {
       }
       state.currentWeek = detectedWeek !== null ? detectedWeek : (state.totalWeeks || 18);
     }
+
+    // Normalize all known club logos to fast local static files (./assets/logos/<id>.png)
+    normalizeDataLogos(state.standingsGroups, state.fixturesData);
 
     if (state.standingsData && state.standingsData.klasemen) {
       state.teamsFormMap = buildFormMap(state.standingsData.klasemen, state.fixturesData);

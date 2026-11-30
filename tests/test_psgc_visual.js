@@ -370,15 +370,22 @@ async function runVisualTests() {
     const dummyBoxVisible = await adminPage.$eval('#drawer-dummy-box', el => window.getComputedStyle(el).display !== 'none');
     assert(dummyBoxVisible, 'Admin #drawer-dummy-box must be visible when authenticated');
 
-    // Trigger dummy update with PSGC Win (+1 week)
+    // Trigger dummy update with PSGC Win (+1 week; if current week is partially played and PSGC already finished, advance 1 more week)
     await adminPage.selectOption('#dummy-psgc-outcome', 'win');
     await adminPage.click('#btn-dummy-next-week');
     await adminPage.waitForTimeout(350);
 
+    let updatedPts = await adminPage.$eval('#standings-panel-psgc .psgc-hero-grid .psgc-stat-box:nth-child(2) .psgc-stat-value', el => el.textContent.trim());
+    if (Number(updatedPts) === Number(initialPts)) {
+      // Mid-matchweek split: PSGC already played in the partially-completed week, advance one more week so PSGC plays
+      await adminPage.click('#btn-dummy-next-week');
+      await adminPage.waitForTimeout(350);
+      updatedPts = await adminPage.$eval('#standings-panel-psgc .psgc-hero-grid .psgc-stat-box:nth-child(2) .psgc-stat-value', el => el.textContent.trim());
+    }
+
     const dummyStatusText = await adminPage.$eval('#dummy-status-label', el => el.textContent.trim());
     assert(dummyStatusText.includes('Pekan'), `Dummy status must indicate simulated week, got "${dummyStatusText}"`);
 
-    const updatedPts = await adminPage.$eval('#standings-panel-psgc .psgc-hero-grid .psgc-stat-box:nth-child(2) .psgc-stat-value', el => el.textContent.trim());
     assert.strictEqual(Number(updatedPts), Number(initialPts) + 3, `After dummy win, points must increase by 3 from ${initialPts} to ${Number(initialPts)+3}, got "${updatedPts}"`);
 
     const remainingCardsCount = await adminPage.$$eval('#standings-panel-psgc .psgc-fixture-card', els => els.length);

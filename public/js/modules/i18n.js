@@ -457,7 +457,27 @@ export const translations = {
     cal_ics_short: 'Kalender (.ics)',
     cal_toast_title: 'Pengingat Tersimpan',
     cal_toast_ics_msg: 'File kalender .ics (dengan pengingat 30 menit sebelum kick-off) berhasil diunduh.',
-    cal_alarm_desc: 'Pengingat 30 menit sebelum sepak mula — Singacala Hub'
+    cal_alarm_desc: 'Pengingat 30 menit sebelum sepak mula — Singacala Hub',
+
+    // Standings Rival Watch Mode
+    rw_btn_toggle: 'Rival Watch',
+    rw_title: 'Rival Watch — Pantau Persaingan Langsung',
+    rw_subtitle: 'Pilih 2–3 klub untuk membandingkan selisih poin, sisa jadwal kandang/tandang, dan tingkat kesulitan lawan.',
+    rw_preset_releg: 'Zona Degradasi (P8–P10)',
+    rw_preset_promo: 'Zona Promosi (P1–P3)',
+    rw_leader_tag: 'Pemimpin Grup',
+    rw_gap_behind: '{gap} Poin',
+    rw_remaining_label: 'Sisa Jadwal Terjadwal',
+    rw_remaining_split: '{total} Laga ({home} Kandang • {away} Tandang)',
+    rw_diff_label: 'Kesulitan Jadwal',
+    rw_diff_tough: 'Jadwal Berat',
+    rw_diff_balanced: 'Jadwal Sedang',
+    rw_diff_favorable: 'Jadwal Ringan',
+    rw_diff_avg: 'Rata-rata Lawan #{avg}',
+    rw_next_3_label: '3 Laga Berikutnya',
+    rw_no_upcoming: 'Tidak ada jadwal tersisa.',
+    rw_max_hint: 'Maksimal 3 klub dipilih (klik klub lain untuk mengganti).',
+    rw_close_aria: 'Tutup Rival Watch'
   },
   en: {
     // Header Navigation
@@ -891,7 +911,27 @@ export const translations = {
     cal_ics_short: 'Calendar (.ics)',
     cal_toast_title: 'Reminder Saved',
     cal_toast_ics_msg: 'Calendar .ics file (with a 30-minute pre-kick-off reminder) has been downloaded.',
-    cal_alarm_desc: '30-minute kick-off reminder — Singacala Hub'
+    cal_alarm_desc: '30-minute kick-off reminder — Singacala Hub',
+
+    // Standings Rival Watch Mode
+    rw_btn_toggle: 'Rival Watch',
+    rw_title: 'Rival Watch — Direct Zone Comparison',
+    rw_subtitle: 'Select 2–3 clubs to compare points gap, remaining home/away split, and schedule difficulty side-by-side.',
+    rw_preset_releg: 'Relegation Zone (P8–P10)',
+    rw_preset_promo: 'Promotion Zone (P1–P3)',
+    rw_leader_tag: 'Group Leader',
+    rw_gap_behind: '{gap} Pts',
+    rw_remaining_label: 'Remaining Scheduled',
+    rw_remaining_split: '{total} Matches ({home} Home • {away} Away)',
+    rw_diff_label: 'Schedule Difficulty',
+    rw_diff_tough: 'Tough Run',
+    rw_diff_balanced: 'Balanced Run',
+    rw_diff_favorable: 'Favorable Run',
+    rw_diff_avg: 'Avg Opp Rank #{avg}',
+    rw_next_3_label: 'Next 3 Fixtures',
+    rw_no_upcoming: 'No remaining fixtures.',
+    rw_max_hint: 'Max 3 clubs selected (click another club to swap).',
+    rw_close_aria: 'Close Rival Watch'
   }
 };
 

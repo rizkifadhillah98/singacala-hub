@@ -381,6 +381,10 @@ export function renderStandingsTable() {
     .join('');
 
   bindStandingsInteractions(tbody);
+  syncRivalWatchTableHighlight();
+  if (rivalWatchOpen) {
+    renderRivalWatchPanel();
+  }
 }
 
 let standingsInteractionsBound = false;
@@ -443,6 +447,8 @@ export function setupTableSorting() {
       renderStandingsTable();
     });
   });
+
+  setupRivalWatchToggle();
 }
 
 // Switch between Grup A and Grup B
@@ -493,5 +499,319 @@ export function switchGroup(groupName) {
   populateClubsFilterMenu();
 
   showToast('Kategori Grup', `Menampilkan ${target.grup} (${target.totalTim} Klub)`, '🏆', 2500);
+}
+
+// ==========================================================================
+// RIVAL WATCH MODE (2–3 CLUBS SIDE-BY-SIDE ZONE COMPARISON)
+// ==========================================================================
+
+let rivalWatchOpen = false;
+let rivalWatchClubs = [];
+let rivalWatchBound = false;
+
+function getDefaultRivalWatchClubs(klasemen) {
+  if (!Array.isArray(klasemen) || klasemen.length === 0) return [];
+  const sorted = [...klasemen].sort((a, b) => (a.posisi || 99) - (b.posisi || 99));
+  const psgcIdx = sorted.findIndex((c) => c.klub && c.klub.toLowerCase().includes('psgc'));
+  if (psgcIdx === -1) {
+    return sorted.slice(0, 3).map((c) => c.klub);
+  }
+  // Pick 2 clubs directly ABOVE PSGC + PSGC itself (falls back cleanly if PSGC is P1 or P2)
+  const start = Math.max(0, psgcIdx - 2);
+  return sorted.slice(start, start + 3).map((c) => c.klub);
+}
+
+function syncRivalWatchTableHighlight() {
+  const tbody = document.getElementById('standings-table-body');
+  if (!tbody) return;
+  const activeSet = rivalWatchOpen ? new Set(rivalWatchClubs) : new Set();
+  tbody.querySelectorAll('tr[data-club]').forEach((row) => {
+    const club = row.getAttribute('data-club');
+    row.classList.toggle('rival-watched-row', activeSet.has(club));
+  });
+}
+
+function getClubRemainingScheduleProfile(clubName, rankByClub) {
+  const upcoming = [];
+  let homeCount = 0;
+  let awayCount = 0;
+  let oppRankSum = 0;
+  let oppRankCount = 0;
+
+  if (Array.isArray(state.fixturesData)) {
+    const sortedWeeks = [...state.fixturesData].sort((a, b) => a.pekan - b.pekan);
+    sortedWeeks.forEach((w) => {
+      (w.pertandingan || []).forEach((m) => {
+        if (m.grup !== 'Grup A' || m.status === 'FT') return;
+        const isHome = matchClubs(m.timHome, clubName);
+        const isAway = matchClubs(m.timAway, clubName);
+        if (!isHome && !isAway) return;
+
+        const oppName = isHome ? m.timAway : m.timHome;
+        const matchedOppKey = Object.keys(rankByClub).find((k) => matchClubs(k, oppName));
+        const oppRank = matchedOppKey ? rankByClub[matchedOppKey] : 5;
+
+        if (isHome) homeCount++;
+        else awayCount++;
+        oppRankSum += oppRank;
+        oppRankCount++;
+
+        upcoming.push({
+          match: { ...m, weekNum: w.pekan, pekan: w.pekan },
+          pekan: w.pekan,
+          isHome,
+          oppName,
+          oppRank,
+        });
+      });
+    });
+  }
+
+  const avgOppRank = oppRankCount > 0 ? oppRankSum / oppRankCount : 5.5;
+  let diffTier = 'balanced';
+  if (avgOppRank <= 4.5) diffTier = 'tough';
+  else if (avgOppRank > 6.3) diffTier = 'favorable';
+
+  return {
+    total: upcoming.length,
+    homeCount,
+    awayCount,
+    avgOppRank,
+    diffTier,
+    next3: upcoming.slice(0, 3),
+  };
+}
+
+export function renderRivalWatchPanel() {
+  const panel = document.getElementById('rival-watch-panel');
+  const toggleBtn = document.getElementById('btn-toggle-rival-watch');
+  const toggleLabel = document.getElementById('btn-toggle-rival-watch-label');
+  if (!panel) return;
+
+  const lang = getLanguage();
+  const isEn = lang === 'en';
+  if (toggleLabel) toggleLabel.textContent = t('rw_btn_toggle', {}, lang);
+
+  if (!rivalWatchOpen || !state.standingsData || !state.standingsData.klasemen) {
+    panel.hidden = true;
+    if (toggleBtn) {
+      toggleBtn.classList.remove('active');
+      toggleBtn.setAttribute('aria-expanded', 'false');
+    }
+    syncRivalWatchTableHighlight();
+    return;
+  }
+
+  const klasemen = [...state.standingsData.klasemen].sort(
+    (a, b) => (a.posisi || 99) - (b.posisi || 99)
+  );
+  if (rivalWatchClubs.length < 2) {
+    rivalWatchClubs = getDefaultRivalWatchClubs(klasemen);
+  }
+
+  panel.hidden = false;
+  if (toggleBtn) {
+    toggleBtn.classList.add('active');
+    toggleBtn.setAttribute('aria-expanded', 'true');
+  }
+
+  const rankByClub = {};
+  klasemen.forEach((c) => {
+    rankByClub[c.klub] = Number(c.posisi) || 5;
+  });
+
+  // Sort selected clubs by standings rank
+  const selectedTeams = rivalWatchClubs
+    .map((name) => klasemen.find((c) => c.klub === name))
+    .filter(Boolean)
+    .sort((a, b) => (a.posisi || 99) - (b.posisi || 99));
+
+  const leaderPts = selectedTeams.length > 0 ? Math.max(...selectedTeams.map((c) => c.poin)) : 0;
+
+  const chipsHtml = klasemen
+    .map((c) => {
+      const isSelected = rivalWatchClubs.includes(c.klub);
+      const isPsgc = c.klub && c.klub.toLowerCase().includes('psgc');
+      const shortName = c.klub.split(/\s+/).slice(0, 2).join(' ');
+      return `
+        <button type="button" class="rw-club-chip ${isSelected ? 'active' : ''} ${isPsgc ? 'is-psgc' : ''}" data-rw-club="${c.klub.replace(/"/g, '&quot;')}">
+          <span class="rw-chip-pos">#${c.posisi}</span>
+          <span>${shortName}</span>
+        </button>
+      `;
+    })
+    .join('');
+
+  const allNextMatchesRef = [];
+
+  const cardsHtml = selectedTeams
+    .map((team) => {
+      const gap = team.poin - leaderPts;
+      const isLeader = gap === 0;
+      const isPsgc = team.klub && team.klub.toLowerCase().includes('psgc');
+      const profile = getClubRemainingScheduleProfile(team.klub, rankByClub);
+
+      const diffLabel =
+        profile.diffTier === 'tough'
+          ? t('rw_diff_tough', {}, lang)
+          : profile.diffTier === 'favorable'
+            ? t('rw_diff_favorable', {}, lang)
+            : t('rw_diff_balanced', {}, lang);
+
+      const next3Html =
+        profile.next3.length > 0
+          ? profile.next3
+              .map((item) => {
+                const refIdx = allNextMatchesRef.length;
+                allNextMatchesRef.push(item.match);
+                const venueLabel = item.isHome
+                  ? t('psgc_strip_home', {}, lang)
+                  : t('psgc_strip_away', {}, lang);
+                const wk = isEn ? `MW ${item.pekan}` : `P${item.pekan}`;
+                return `
+                  <button type="button" class="rw-fixture-row" data-rw-match-idx="${refIdx}">
+                    <span class="rw-fix-wk">${wk}</span>
+                    <span class="rw-fix-venue ${item.isHome ? 'home' : 'away'}">${venueLabel}</span>
+                    <span class="rw-fix-opp">${item.oppName}</span>
+                    <span class="rw-fix-rank">#${item.oppRank}</span>
+                  </button>
+                `;
+              })
+              .join('')
+          : `<div class="rw-empty-fix">${t('rw_no_upcoming', {}, lang)}</div>`;
+
+      const gdSign = team.gd > 0 ? `+${team.gd}` : `${team.gd}`;
+
+      return `
+        <div class="rw-card ${isPsgc ? 'is-psgc' : ''}">
+          <div class="rw-card-head">
+            <div class="rw-card-club">
+              <img src="${team.logo}" alt="${team.klub}" class="rw-card-logo" loading="lazy" onerror="this.style.opacity='0.2'">
+              <div class="rw-card-titles">
+                <strong class="rw-card-name">${team.klub}</strong>
+                <span class="rw-card-meta">#${team.posisi} • ${team.poin} ${isEn ? 'Pts' : 'Poin'} • ${isEn ? 'GD' : 'SG'} ${gdSign}</span>
+              </div>
+            </div>
+            <span class="rw-gap-pill ${isLeader ? 'leader' : 'behind'}">
+              ${isLeader ? t('rw_leader_tag', {}, lang) : t('rw_gap_behind', { gap }, lang)}
+            </span>
+          </div>
+
+          <div class="rw-card-metrics">
+            <div class="rw-metric-box">
+              <span class="rw-metric-lbl">${t('rw_remaining_label', {}, lang)}</span>
+              <strong class="rw-metric-val">${t('rw_remaining_split', { total: profile.total, home: profile.homeCount, away: profile.awayCount }, lang)}</strong>
+            </div>
+            <div class="rw-metric-box">
+              <span class="rw-metric-lbl">${t('rw_diff_label', {}, lang)}</span>
+              <div class="rw-diff-row">
+                <span class="rw-diff-badge ${profile.diffTier}">${diffLabel}</span>
+                <span class="rw-diff-avg">${t('rw_diff_avg', { avg: profile.avgOppRank.toFixed(1) }, lang)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rw-next-block">
+            <span class="rw-next-title">${t('rw_next_3_label', {}, lang)}</span>
+            <div class="rw-next-list">${next3Html}</div>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+
+  panel.innerHTML = `
+    <div class="rw-panel-inner">
+      <div class="rw-panel-header">
+        <div class="rw-panel-title-wrap">
+          <h3 class="rw-panel-title">${t('rw_title', {}, lang)}</h3>
+          <p class="rw-panel-subtitle">${t('rw_subtitle', {}, lang)}</p>
+        </div>
+        <div class="rw-panel-head-actions">
+          <button type="button" class="rw-preset-btn" data-rw-preset="releg">${t('rw_preset_releg', {}, lang)}</button>
+          <button type="button" class="rw-preset-btn" data-rw-preset="promo">${t('rw_preset_promo', {}, lang)}</button>
+          <button type="button" class="rw-close-btn" id="btn-close-rival-watch" aria-label="${t('rw_close_aria', {}, lang)}">✕</button>
+        </div>
+      </div>
+
+      <div class="rw-chips-bar" role="group" aria-label="${t('rw_title', {}, lang)}">
+        ${chipsHtml}
+      </div>
+
+      <div class="rw-cards-grid cols-${selectedTeams.length}">
+        ${cardsHtml}
+      </div>
+    </div>
+  `;
+
+  // Bind preset buttons
+  panel.querySelectorAll('[data-rw-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const preset = btn.getAttribute('data-rw-preset');
+      if (preset === 'promo') {
+        rivalWatchClubs = klasemen.slice(0, 3).map((c) => c.klub);
+      } else {
+        rivalWatchClubs = klasemen.slice(-3).map((c) => c.klub);
+      }
+      renderRivalWatchPanel();
+    });
+  });
+
+  // Bind close button
+  const closeBtn = panel.querySelector('#btn-close-rival-watch');
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => {
+      rivalWatchOpen = false;
+      renderRivalWatchPanel();
+    });
+  }
+
+  // Bind club chip toggle (2–3 clubs)
+  panel.querySelectorAll('[data-rw-club]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const club = chip.getAttribute('data-rw-club');
+      if (!club) return;
+      const idx = rivalWatchClubs.indexOf(club);
+      if (idx >= 0) {
+        if (rivalWatchClubs.length <= 2) return; // keep at least 2 clubs
+        rivalWatchClubs.splice(idx, 1);
+      } else {
+        if (rivalWatchClubs.length >= 3) {
+          rivalWatchClubs.shift();
+        }
+        rivalWatchClubs.push(club);
+      }
+      renderRivalWatchPanel();
+    });
+  });
+
+  // Bind clickable upcoming fixture rows -> open Match Detail
+  panel.querySelectorAll('[data-rw-match-idx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.getAttribute('data-rw-match-idx'), 10);
+      const match = allNextMatchesRef[idx];
+      if (match) openMatchDetail(match);
+    });
+  });
+
+  syncRivalWatchTableHighlight();
+}
+
+function setupRivalWatchToggle() {
+  if (rivalWatchBound) return;
+  rivalWatchBound = true;
+
+  const toggleBtn = document.getElementById('btn-toggle-rival-watch');
+  if (!toggleBtn) return;
+
+  toggleBtn.addEventListener('click', () => {
+    // Ensure Table subview is active when opening Rival Watch
+    const btnTable = document.getElementById('btn-subview-table');
+    if (!rivalWatchOpen && btnTable && !btnTable.classList.contains('active')) {
+      btnTable.click();
+    }
+    rivalWatchOpen = !rivalWatchOpen;
+    renderRivalWatchPanel();
+  });
 }
 

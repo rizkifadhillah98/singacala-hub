@@ -4,6 +4,59 @@
 
 import { getLanguage } from './i18n.js';
 
+// Locally cached club logos under public/assets/logos/ (zero CORS, instant load)
+const KNOWN_LOCAL_LOGOS = new Set([
+  '1.png', '133.png', '181.png', '1817798767.png', '2.png',
+  '20.png', '204.png', '217.png', '2208194.png', '2408179.png',
+  '2409089.png', '2409314.png', '31.png', '35.png', '4.png',
+  '41.png', '49.png', '5.png', '58.png', '67.png',
+]);
+
+/**
+ * Resolve a known ileague.id club logo URL to its local static asset path.
+ * Unknown URLs are returned unchanged so future clubs continue working seamlessly.
+ */
+export function resolveLocalLogo(url) {
+  if (!url || typeof url !== 'string') return url;
+  if (url.startsWith('./assets/logos/') || url.startsWith('/assets/logos/')) return url;
+  try {
+    const parsed = new URL(url);
+    const filename = parsed.pathname.split('/').filter(Boolean).pop();
+    if (filename && KNOWN_LOCAL_LOGOS.has(filename)) {
+      return `./assets/logos/${filename}`;
+    }
+  } catch (_) {}
+  return url;
+}
+
+/**
+ * Normalize all club logo fields in standings groups and fixtures in-place.
+ */
+export function normalizeDataLogos(standingsGroups, fixturesData) {
+  if (Array.isArray(standingsGroups)) {
+    standingsGroups.forEach((group) => {
+      if (group && Array.isArray(group.klasemen)) {
+        group.klasemen.forEach((team) => {
+          if (team && team.logo) {
+            team.logo = resolveLocalLogo(team.logo);
+          }
+        });
+      }
+    });
+  }
+  if (Array.isArray(fixturesData)) {
+    fixturesData.forEach((week) => {
+      if (week && Array.isArray(week.pertandingan)) {
+        week.pertandingan.forEach((match) => {
+          if (!match) return;
+          if (match.logoHome) match.logoHome = resolveLocalLogo(match.logoHome);
+          if (match.logoAway) match.logoAway = resolveLocalLogo(match.logoAway);
+        });
+      }
+    });
+  }
+}
+
 export function formatTimestamp(isoString, lang = getLanguage()) {
   const date = isoString ? new Date(isoString) : new Date();
   const daysEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

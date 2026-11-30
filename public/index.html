@@ -143,6 +143,14 @@
             <span>Peluang PSGC</span>
           </button>
         </div>
+
+        <button type="button" class="rival-watch-toggle-btn" id="btn-toggle-rival-watch" aria-expanded="false" aria-controls="rival-watch-panel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span id="btn-toggle-rival-watch-label">Rival Watch</span>
+        </button>
       </div>
 
       <!-- Subview Panel 1: Table -->
@@ -155,6 +163,9 @@
             <div class="skeleton-bar sk-actions"></div>
           </div>
         </div>
+
+        <!-- Interactive Rival Watch Comparison Panel (toggled via #btn-toggle-rival-watch) -->
+        <div id="rival-watch-panel" class="rival-watch-panel" hidden></div>
 
         <!-- Standings Table Container -->
         <div class="standings-table-container">
