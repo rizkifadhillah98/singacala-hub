@@ -254,6 +254,74 @@
   flex-wrap: wrap;
 }
 
+.sim-progress-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.sim-progress-pct {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sim-progress-bar-track {
+  width: 100%;
+  height: 5px;
+  background: #1c212b;
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 0.45rem 0 0.6rem;
+}
+
+.sim-progress-bar-fill {
+  height: 100%;
+  background: #ffffff;
+  border-radius: 3px;
+  transition: width 0.25s ease;
+}
+
+.sim-score-locked {
+  background: #141820;
+  border: 1px solid #242934;
+  border-radius: 6px;
+  padding: 0.35rem 0.75rem;
+  min-width: 82px;
+  justify-content: center;
+  cursor: default;
+  user-select: none;
+}
+
+.sim-score-locked-val {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #e2e8f0;
+  font-variant-numeric: tabular-nums;
+  min-width: 18px;
+  text-align: center;
+}
+
+.sim-match-card.match-official-locked {
+  background: #0f1218;
+  border-color: #1e232e;
+}
+
+.btn-restore-official {
+  background: #1e2430 !important;
+  color: #ffffff !important;
+  border-color: #3b4455 !important;
+}
+
+.btn-restore-official:hover {
+  background: #ffffff !important;
+  color: #0a0d12 !important;
+  border-color: #ffffff !important;
+}
+
 .sim-putaran-chip {
   font-size: 0.72rem;
   padding: 3px 8px;
@@ -706,7 +774,27 @@
   color: #f87171;
 }
 
-/* Form Badges: Clean Sports Circles (19px) */
+/* Form Badges: Unified .form-circle + .latest dot sized cleanly for 2-col Simulator table */
+#sim-table-body .form-badges-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding-top: 3px;
+}
+
+#sim-table-body .form-circle {
+  width: 17px;
+  height: 17px;
+  font-size: 9.5px;
+}
+
+#sim-table-body .form-circle.latest::after {
+  top: -4px;
+  width: 3px;
+  height: 3px;
+}
+
 .form-badges-container {
   display: flex;
   align-items: center;
@@ -1217,6 +1305,7 @@
 /* Mobile Toggle Segmented Control */
 .sim-mobile-view-toggle {
   display: none;
+  position: relative;
   background: #0d0f14;
   border: 1px solid #242934;
   border-radius: 6px;
@@ -1225,7 +1314,32 @@
   gap: 4px;
 }
 
+.sim-mobile-tab-slider {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  background: #1e2430;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), width 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease;
+  will-change: transform, width;
+}
+
+.sim-mobile-tab-slider.ready {
+  opacity: 1;
+}
+
+.sim-mobile-tab-slider.no-transition {
+  transition: none !important;
+}
+
 .sim-mobile-toggle-btn {
+  position: relative;
+  z-index: 1;
   flex: 1;
   background: transparent;
   border: none;
@@ -1236,7 +1350,7 @@
   padding: 0.5rem;
   border-radius: 4px;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: color 0.18s ease, background-color 0.18s ease;
   text-align: center;
 }
 
@@ -1244,6 +1358,21 @@
   background: #1e2430;
   color: #ffffff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.sim-mobile-view-toggle.has-slider .sim-mobile-toggle-btn.active {
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (max-width: 768px) {
+  .sim-main-grid.mobile-show-standings .sim-card-standings {
+    animation: viewSlideInLeft 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sim-main-grid.mobile-show-fixtures .sim-card-fixtures {
+    animation: viewSlideInRight 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
 
 /* Responsive Breakpoints */
@@ -1271,8 +1400,8 @@
     padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px));
   }
 
-  /* SIMULATOR FLOATING STICKY SUMMARY BAR (MOBILE ONLY - STRICTLY ONLY IN ACTIVE SIMULATION VIEW) */
-  #view-simulation.active .sim-floating-summary {
+  /* SIMULATOR FLOATING STICKY SUMMARY BAR (MOBILE ONLY - ONLY ON FIXTURES TAB) */
+  #view-simulation.active .sim-floating-summary.is-visible {
     display: flex !important;
     position: fixed;
     bottom: calc(65px + env(safe-area-inset-bottom, 0px));
@@ -2119,5 +2248,234 @@
     width: 100%;
     padding: 0.55rem 0.5rem;
     font-size: 0.78rem;
+  }
+}
+
+
+/* ==========================================================================
+   STORY POSTER (9:16 PNG) TRIGGER BUTTON & ADAPTIVE PREVIEW MODAL / SHEET
+   ========================================================================== */
+
+.sim-btn-poster-trigger {
+  background: #ffffff !important;
+  color: #08090b !important;
+  border: 1px solid #ffffff !important;
+  font-weight: 800 !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+.sim-btn-poster-trigger:hover {
+  background: #e2e8f0 !important;
+  border-color: #e2e8f0 !important;
+  transform: translateY(-1px);
+}
+
+.sim-btn-poster-trigger:active {
+  transform: scale(0.96);
+}
+
+.poster-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1220;
+  background: rgba(4, 6, 10, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.poster-modal-backdrop.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.poster-modal-box {
+  width: 100%;
+  max-width: 440px;
+  max-height: 92vh;
+  background: #10131a;
+  border: 1px solid #262c3a;
+  border-radius: 18px;
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateY(14px) scale(0.98);
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.poster-modal-backdrop.show .poster-modal-box {
+  transform: translateY(0) scale(1);
+}
+
+.poster-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.2rem 0.85rem;
+  border-bottom: 1px solid #1e2330;
+}
+
+.poster-modal-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 0.18rem;
+}
+
+.poster-modal-subtitle {
+  font-size: 0.74rem;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+
+.poster-modal-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #262c3a;
+  background: #171b24;
+  color: #94a3b8;
+  font-size: 0.9rem;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.poster-modal-close-btn:hover {
+  background: #232938;
+  color: #ffffff;
+}
+
+.poster-modal-body {
+  padding: 1rem 1.2rem;
+  overflow-y: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #090b10;
+}
+
+.poster-canvas-frame {
+  width: 100%;
+  max-width: 310px;
+  aspect-ratio: 9 / 16;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6);
+  background: #07090d;
+}
+
+.story-poster-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.poster-modal-footer {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.95rem 1.2rem 1.1rem;
+  border-top: 1px solid #1e2330;
+  background: #10131a;
+}
+
+.poster-action-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.72rem 1rem;
+  border-radius: 999px;
+  font-family: var(--font-main);
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.poster-action-btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.poster-action-btn:active {
+  transform: scale(0.96);
+}
+
+.poster-action-btn.primary {
+  background: #ffffff;
+  color: #08090b;
+  border: 1px solid #ffffff;
+}
+
+.poster-action-btn.primary:hover {
+  background: #e2e8f0;
+  border-color: #e2e8f0;
+}
+
+.poster-action-btn.secondary {
+  background: #171c26;
+  color: #f1f5f9;
+  border: 1px solid #2d3548;
+}
+
+.poster-action-btn.secondary:hover {
+  background: #222938;
+  color: #ffffff;
+}
+
+@media (max-width: 768px) {
+  .poster-modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .poster-modal-box {
+    max-width: 100%;
+    max-height: 90vh;
+    border-radius: 20px 20px 0 0;
+    border-bottom: none;
+    transform: translateY(100%);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .poster-modal-backdrop.show .poster-modal-box {
+    transform: translateY(0);
+  }
+
+  .poster-canvas-frame {
+    max-width: 245px;
+  }
+
+  .poster-modal-footer {
+    flex-direction: column;
+  }
+
+  .poster-action-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster-modal-box {
+    transition: none !important;
   }
 }

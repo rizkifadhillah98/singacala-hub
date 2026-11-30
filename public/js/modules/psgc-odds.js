@@ -150,240 +150,552 @@ const PSGC_PUTARAN_2_SCHEDULE = [
 ];
 
 /**
- * Curated tactical metadata for Putaran 2 opponents (Pekan 10–18).
- * Strictly zero emojis; bilingual (Indonesian & English).
+ * Format stadium name cleanly for Indonesian and English prose without duplicating "Stadion" / "Stadium".
  */
-export const PSGC_TACTICAL_PREVIEWS = {
-  10: {
-    pekan: 10,
-    opponentKey: 'PERSIKU KUDUS',
-    tacticalNarrative: {
-      id: 'PSGC Ciamis wajib mengambil inisiatif penguasaan bola sejak menit awal saat menjamu Persiku Kudus di Stadion Galuh. Persiku cenderung bertahan dalam medium block dan kerap meninggalkan celah di area transisi bertahan saat diserang dari sisi sayap. Kunci kemenangan Laskar Singacala terletak pada sirkulasi bola cepat, efektivitas kombinasi satu-dua di sepertiga akhir lapangan, serta disiplin memutus counter-attack lawan sebelum menembus sepertiga pertahanan sendiri.',
-      en: 'PSGC Ciamis must seize early control of possession when hosting bottom-placed Persiku Kudus at Galuh Stadium. Persiku typically set up in a medium defensive block but leave vulnerable spaces in defensive transitions during wide attacks. The key for Laskar Singacala lies in rapid ball circulation, crisp one-two combinations in the final third, and proactive counter-pressing to snuff out transitions before they reach the defensive third.'
-    },
-    psgcKeyPlayer: {
-      name: 'Ilham Zusril',
-      position: { id: 'Playmaker / Gelandang Serang', en: 'Playmaker / Attacking Midfielder' },
-      roleDesc: {
-        id: 'Motor serangan lini tengah yang mengatur ritme permainan dan mengirim umpan terobosan vertikal ke lini depan.',
-        en: 'Midfield orchestrator dictating game tempo and supplying incisive vertical passes into the final third.'
-      }
-    },
-    oppKeyPlayer: {
-      name: 'Shodai Nishikawa',
-      position: { id: 'Gelandang / Midfielder', en: 'Midfielder' },
-      roleDesc: {
-        id: 'Gelandang serba bisa asal Jepang dengan visi distribusi bola cepat dan akurasi eksekusi bola mati berbahaya.',
-        en: 'Versatile Japanese midfielder with rapid distribution vision and dangerous set-piece delivery.'
-      }
-    }
-  },
-  11: {
-    pekan: 11,
-    opponentKey: 'PSIS SEMARANG',
-    tacticalNarrative: {
-      id: 'Bertandang ke Stadion Jatidiri menuntut kekompakan struktur pertahanan tingkat tinggi. PSIS memiliki kecepatan transisi sayap yang agresif melalui Fernandinho. PSGC perlu menerapkan pendekatan disiplin low-block yang rapat, meminimalisir ruang antar-lini, serta mengandalkan transisi positif cepat memanfaatkan ruang di belakang fullback PSIS yang rajin overlap.',
-      en: 'Traveling to Jatidiri Stadium demands peak defensive cohesion. PSIS rely on blistering wide transitions through Fernandinho. PSGC must implement a disciplined, compact low-block, eliminate space between lines, and capitalize on positive transitions targeting the space behind PSIS\'s overlapping fullbacks.'
-    },
-    psgcKeyPlayer: {
-      name: 'Ganjar Kurniawan',
-      position: { id: 'Bek Tengah / Central Defender', en: 'Central Defender' },
-      roleDesc: {
-        id: 'Palang pintu utama pertahanan yang krusial memimpin organisasi lini belakang dan duel udara menghalau umpan silang.',
-        en: 'Defensive anchor leading backline organization and aerial command against opposing crosses.'
-      }
-    },
-    oppKeyPlayer: {
-      name: 'Fernandinho',
-      position: { id: 'Penyerang Sayap / Winger', en: 'Winger' },
-      roleDesc: {
-        id: 'Winger eksplosif dengan akselerasi tinggi dan kemampuan penetrasi satu lawan satu yang sangat mengancam.',
-        en: 'Explosive winger possessing high acceleration and lethal one-on-one dribbling penetration.'
-      }
-    }
-  },
-  12: {
-    pekan: 12,
-    opponentKey: 'PSPS PEKANBARU',
-    tacticalNarrative: {
-      id: 'Menghadapi pemuncak klasemen di Stadion Galuh merupakan ujian mental dan taktikal terbesar. PSPS dominan dalam penguasaan bola dan operan progresif. Strategi utama PSGC adalah menutup koridor tengah (half-spaces) untuk membatasi ruang jelajah Omid Popalzay serta memaksa aliran serangan lawan ke area luar yang lebih aman.',
-      en: 'Hosting table leaders PSPS at Galuh Stadium is the ultimate tactical and mental test. PSPS dominate possession and progressive passing metrics. PSGC\'s primary blueprint is suffocating central half-spaces to neutralize Omid Popalzay and forcing attacking sequences into less threatening wide channels.'
-    },
-    psgcKeyPlayer: {
-      name: 'Fajar Alfian',
-      position: { id: 'Penyerang / Striker', en: 'Striker' },
-      roleDesc: {
-        id: 'Ujung tombak yang mengandalkan penempatan posisi tajam dan efisiensi konversi peluang di kotak penalti.',
-        en: 'Clinical central striker relying on sharp penalty box positioning and high conversion efficiency.'
-      }
-    },
-    oppKeyPlayer: {
-      name: 'Omid Popalzay',
-      position: { id: 'Gelandang / Midfielder', en: 'Midfielder' },
-      roleDesc: {
-        id: 'Playmaker timnas Afganistan yang mengendalikan tempo permainan PSPS dan berbahaya dalam tembakan jarak menengah.',
-        en: 'Afghan international playmaker orchestrating PSPS\'s attacking rhythm with dangerous mid-range shooting.'
-      }
-    }
-  },
-  13: {
-    pekan: 13,
-    opponentKey: 'PERSIRAJA BANDA ACEH',
-    tacticalNarrative: {
-      id: 'Pertandingan krusial enam poin sesama penghuni papan bawah. Persiraja kerap bermain dengan intensitas fisik tinggi dan direct play ke lini depan. PSGC harus memegang kendali tempo lini tengah melalui Aldi Imron, mencegah Andik Vermansah mendapatkan ruang akselerasi satu lawan satu, dan memaksimalkan setiap situasi bola mati.',
-      en: 'A pivotal six-pointer duel against a direct bottom-half rival. Persiraja favor physical intensity and direct vertical deliveries. PSGC must control midfield tempo through Aldi Imron, deny Andik Vermansah isolated one-on-one running space, and capitalize ruthlessly on set-piece opportunities.'
-    },
-    psgcKeyPlayer: {
-      name: 'Aldi Imron',
-      position: { id: 'Gelandang / Midfielder', en: 'Midfielder' },
-      roleDesc: {
-        id: 'Gelandang box-to-box dengan daya jelajah tinggi yang bertugas memutus alur serangan lawan dan membantu transisi.',
-        en: 'High-workrate box-to-box midfielder breaking opposing sequences and driving progressive transitions.'
-      }
-    },
-    oppKeyPlayer: {
-      name: 'Andik Vermansah',
-      position: { id: 'Penyerang Sayap / Winger', en: 'Winger' },
-      roleDesc: {
-        id: 'Winger berpengalaman yang lincah mengiris pertahanan dari sayap kanan dan piawai melepas umpan silang akurat.',
-        en: 'Experienced winger with agile flank penetration and pinpoint delivery into the penalty box.'
-      }
-    }
-  },
-  14: {
-    pekan: 14,
-    opponentKey: 'SEMEN PADANG FC',
-    tacticalNarrative: {
-      id: 'Laga tandang menantang menghadapi lini serang Semen Padang yang sangat mengandalkan bola-bola silang ke target man Kenneth Ngwoke. Koordinasi antara bek tengah dan kiper Deni Nurfadilah dalam duel bola atas menjadi prioritas mutlak. PSGC harus bermain sabar, tidak terpancing keluar dari zona pertahanan, dan mencari celah dari serangan balik sayap.',
-      en: 'Demanding away test against Semen Padang\'s cross-heavy attack directed at target man Kenneth Ngwoke. Aerial duel coordination between central defenders and keeper Deni Nurfadilah is paramount. PSGC must maintain positional patience, resist over-committing, and exploit counter-attacking channels on the wings.'
-    },
-    psgcKeyPlayer: {
-      name: 'Deni Nurfadilah',
-      position: { id: 'Penjaga Gawang / Goalkeeper', en: 'Goalkeeper' },
-      roleDesc: {
-        id: 'Kiper andalan dengan reflek sigap dan kemampuan komando kotak penalti yang krusial di laga tandang.',
-        en: 'First-choice shot-stopper with commanding box presence and quick reflexes essential on away travels.'
-      }
-    },
-    oppKeyPlayer: {
-      name: 'Kenneth Ngwoke',
-      position: { id: 'Penyerang / Striker', en: 'Striker' },
-      roleDesc: {
-        id: 'Target man berpostur kuat dengan keunggulan duel udara dan ketajaman finishing di area 16 meter.',
-        en: 'Powerful target man boasting dominant aerial prowess and clinical box finishing.'
-      }
-    }
-  },
-  15: {
-    pekan: 15,
-    opponentKey: 'SUMSEL UNITED',
-    tacticalNarrative: {
-      id: 'Sumsel United di Jakabaring mengandalkan kecerdasan penempatan posisi penyerang senior Beto Goncalves di antara garis pertahanan. Lini belakang PSGC tidak boleh kehilangan konsentrasi walau sepersekian detik saat lawan menguasai bola di sepertiga akhir. Kunci hasil positif adalah menjaga kerapatan antarlini (compactness) dan memenangkan duel lini kedua.',
-      en: 'Sumsel United at Jakabaring rely on veteran striker Beto Goncalves\'s intelligent positioning between lines. PSGC\'s backline cannot afford momentary lapses in concentration inside the final third. The key to securing points is preserving horizontal compactness and dominating second-ball battles.'
-    },
-    psgcKeyPlayer: {
-      name: 'Ilham Zusril',
-      position: { id: 'Gelandang / Midfielder', en: 'Midfielder' },
-      roleDesc: {
-        id: 'Gelandang kreatif yang mampu mengalirkan bola keluar dari tekanan pressing tinggi lawan.',
-        en: 'Creative midfielder adept at pressing resistance and progressive ball escapes under pressure.'
-      }
-    },
-    oppKeyPlayer: {
-      name: 'Alberto Goncalves',
-      position: { id: 'Penyerang / Striker', en: 'Striker' },
-      roleDesc: {
-        id: 'Striker veteran sarat pengalaman dengan insting gol tajam dan kecerdikan memanfaatkan kelengahan zonal marking.',
-        en: 'Veteran marksman with lethal poaching instincts and clever movement against zonal defensive blocks.'
-      }
-    }
-  },
-  16: {
-    pekan: 16,
-    opponentKey: 'PERSIKAD',
-    tacticalNarrative: {
-      id: 'Persikad tampil solid di papan atas dengan organisasi bertahan rapat dan transisi direct terukur. Bermain di Stadion Galuh, PSGC harus mengoptimalkan keunggulan kandang dengan pressing terkoordinasi di sepertiga tengah guna mencegah Persikad mengembangkan permainan direct ke penyerang mereka.',
-      en: 'Persikad boast top-table solidity built upon organized defensive structure and measured direct transitions. At Galuh Stadium, PSGC must leverage home advantage with synchronized mid-block pressing to disconnect Persikad\'s service into their forward line.'
-    },
-    psgcKeyPlayer: {
-      name: 'Aldi Imron',
-      position: { id: 'Gelandang / Midfielder', en: 'Midfielder' },
-      roleDesc: {
-        id: 'Penyaring lini tengah yang bertugas meredam transisi cepat dan memenangi perebutan bola kedua.',
-        en: 'Midfield enforcer disrupting quick transitions and securing contested loose balls.'
-      }
-    },
-    oppKeyPlayer: {
-      name: 'Enzo Celestine',
-      position: { id: 'Penyerang / Striker', en: 'Striker' },
-      roleDesc: {
-        id: 'Penyerang asing dengan mobilitas tinggi, duel fisik prima, dan kemampuan menahan bola untuk second runner.',
-        en: 'Mobile foreign forward possessing strong hold-up play, physical power, and link-up vision for arriving runners.'
-      }
-    }
-  },
-  17: {
-    pekan: 17,
-    opponentKey: 'ADHYAKSA FC BEKASI',
-    tacticalNarrative: {
-      id: 'Duel enam poin paling krusial di putaran kedua. Kemenangan atas Adhyaksa FC di Stadion Galuh berpotensi membalikkan peringkat dan mengeluarkan PSGC dari zona merah play-off. PSGC harus tampil agresif sejak awal, menekan build-up lawan dari garis depan, dan mengunci tiga poin penuh di hadapan pendukung setia Ciamis.',
-      en: 'The most consequential six-pointer duel of Round 2. Defeating direct rival Adhyaksa FC at Galuh Stadium provides the direct pathway to overtake position 8 and escape the relegation play-off zone. PSGC must assert early territorial dominance, disrupt build-up from the front, and secure all three points.'
-    },
-    psgcKeyPlayer: {
-      name: 'Fajar Alfian',
-      position: { id: 'Penyerang / Striker', en: 'Striker' },
-      roleDesc: {
-        id: 'Predator kotak penalti yang menjadi tumpuan utama menyelesaikan peluang bersih di laga penentuan.',
-        en: 'Penalty box predator tasked with converting high-leverage chances in a decisive relegation six-pointer.'
-      }
-    },
-    oppKeyPlayer: {
-      name: 'Fayrushi',
-      position: { id: 'Gelandang / Midfielder', en: 'Midfielder' },
-      roleDesc: {
-        id: 'Gelandang dinamis yang menjadi penggerak tempo dan penghubung utama lini belakang dengan lini depan Adhyaksa.',
-        en: 'Dynamic midfielder serving as Adhyaksa\'s primary connector between defensive build-up and attacking lines.'
-      }
-    }
-  },
-  18: {
-    pekan: 18,
-    opponentKey: 'PSMS MEDAN',
-    tacticalNarrative: {
-      id: 'Laga pamungkas Putaran 2 di kandang PSMS Medan menuntut disiplin taktis dan ketahanan mental maksimal. Menghadapi karakter \'rap-rap\' dengan intensitas tinggi, PSGC harus bermain rapat, menghindari pelanggaran berbahaya di sekitar kotak penalti, dan memanfaatkan momentum transisi secara klinis.',
-      en: 'The Round 2 finale at PSMS Medan demands tactical discipline and peak mental resilience. Confronting PSMS\'s signature high-intensity pressing, PSGC must stay compact, avoid reckless fouls in shooting range, and execute counter-attacks with clinical efficiency.'
-    },
-    psgcKeyPlayer: {
-      name: 'Ganjar Kurniawan',
-      position: { id: 'Bek Tengah / Central Defender', en: 'Central Defender' },
-      roleDesc: {
-        id: 'Komandan pertahanan yang dituntut menjaga konsentrasi penuh menahan gempuran intensitas Ayam Kinantan.',
-        en: 'Defensive leader required to maintain 90-minute concentration against PSMS\'s relentless high-tempo barrage.'
-      }
-    },
-    oppKeyPlayer: {
-      name: 'Juninho Cabral',
-      position: { id: 'Penyerang / Striker', en: 'Striker' },
-      roleDesc: {
-        id: 'Penyerang tajam dengan insting predator dan finishing akurat yang menjadi tumpuan gol PSMS.',
-        en: 'Lethal striker with sharp predatory instincts and clinical finishing spearheading PSMS\'s frontline.'
-      }
-    }
+function formatVenueForNarrative(venue, lang = 'id') {
+  const raw = String(venue || '').trim();
+  if (!raw) return lang === 'en' ? 'the match venue' : 'stadion pertandingan';
+  if (lang === 'en') {
+    const cleaned = raw.replace(/^stadion\s+/i, '').trim();
+    if (/stadium$/i.test(cleaned)) return cleaned;
+    return `${cleaned} Stadium`;
   }
-};
+  if (/^(stadion|gelora)\s+/i.test(raw)) return raw;
+  return `Stadion ${raw}`;
+}
 
 /**
- * Helper to resolve tactical preview metadata by matchweek or opponent name.
+ * Format live standings rank into natural Indonesian / English football phrasing.
  */
-export function getTacticalPreview(pekan, opponentName) {
-  if (pekan && PSGC_TACTICAL_PREVIEWS[pekan]) {
-    return PSGC_TACTICAL_PREVIEWS[pekan];
+function formatRankForNarrative(rank, lang = 'id') {
+  const r = Number(rank) || 0;
+  if (lang === 'en') {
+    if (r === 1) return 'table leaders';
+    if (r === 10) return 'bottom-placed';
+    const suffix = r === 2 ? 'nd' : r === 3 ? 'rd' : 'th';
+    return `${r}${suffix}-placed`;
   }
-  const targetKey = normalizeClubKey(opponentName);
-  const found = Object.values(PSGC_TACTICAL_PREVIEWS).find(
-    (p) => normalizeClubKey(p.opponentKey) === targetKey
-  );
-  return found || null;
+  if (r === 1) return 'pemuncak klasemen';
+  if (r === 10) return 'juru kunci';
+  return `peringkat ${r}`;
+}
+
+/**
+ * Summarize the last 5 completed matches from a team's form history array.
+ */
+function summarizeRecentForm(formArr) {
+  if (!Array.isArray(formArr) || formArr.length === 0) {
+    return { count: 0, wins: 0, draws: 0, losses: 0, unbeaten: false, winless: false, hot: false };
+  }
+  const last5 = formArr.slice(-5);
+  let wins = 0;
+  let draws = 0;
+  let losses = 0;
+  last5.forEach((m) => {
+    const res = (typeof m === 'object' && m.result ? m.result : String(m)).toUpperCase();
+    if (res === 'W') wins++;
+    else if (res === 'D') draws++;
+    else if (res === 'L') losses++;
+  });
+  const count = wins + draws + losses;
+  return {
+    count,
+    wins,
+    draws,
+    losses,
+    unbeaten: count >= 3 && losses === 0,
+    winless: count >= 3 && wins === 0,
+    hot: count >= 3 && wins >= 3
+  };
+}
+
+/**
+ * Generate a 100% live, data-driven bilingual tactical preview narrative from official
+ * standings, recent 5-match form, goals scored/conceded rates, H2H history, and table stakes.
+ * Strictly zero emojis; adheres strictly to bilingual football terminology standards.
+ */
+export function generateDynamicTacticalNarrative(ctx) {
+  const {
+    isHome,
+    venue,
+    opponentShort,
+    classification,
+    isSixPointer,
+    psgcRank,
+    psgcStats,
+    oppRank,
+    oppStats,
+    h2h,
+    gapToSafeZone,
+    leadOverDirectRelegation,
+    p8Club,
+    p10Club
+  } = ctx;
+
+  const oppName = opponentShort || 'Lawan';
+  const venueId = formatVenueForNarrative(venue, 'id');
+  const venueEn = formatVenueForNarrative(venue, 'en');
+  const oppRankId = formatRankForNarrative(oppRank, 'id');
+  const oppRankEn = formatRankForNarrative(oppRank, 'en');
+
+  const psgcPts = Number(psgcStats?.poin ?? 0);
+  const oppPts = Number(oppStats?.poin ?? 0);
+  const ptsDiff = Math.abs(oppPts - psgcPts);
+
+  const psgcAvgGf = Number(psgcStats?.avgGf ?? 0);
+  const psgcAvgGa = Number(psgcStats?.avgGa ?? 0);
+  const oppAvgGf = Number(oppStats?.avgGf ?? 0);
+  const oppAvgGa = Number(oppStats?.avgGa ?? 0);
+
+  const psgcForm = summarizeRecentForm(psgcStats?.form);
+  const oppForm = summarizeRecentForm(oppStats?.form);
+
+  // Sentence 1: Venue, Live Standings Position, Points Context & Match Stakes
+  let s1Id = '';
+  let s1En = '';
+
+  if (isSixPointer) {
+    const gapTextId = ptsDiff === 0
+      ? 'dengan perolehan poin yang sama'
+      : oppPts > psgcPts
+        ? `dengan jarak hanya ${ptsDiff} poin di atas PSGC`
+        : `yang kini tertinggal ${ptsDiff} poin dari PSGC`;
+    const gapTextEn = ptsDiff === 0
+      ? 'with both sides level on points'
+      : oppPts > psgcPts
+        ? `sitting just ${ptsDiff} ${ptsDiff === 1 ? 'point' : 'points'} ahead`
+        : `currently trailing by ${ptsDiff} ${ptsDiff === 1 ? 'point' : 'points'}`;
+
+    s1Id = isHome
+      ? `Menjamu ${oppRankId} ${oppName} (${oppPts} poin) di ${venueId} merupakan laga 6 poin krusial bagi PSGC Ciamis (P${psgcRank}, ${psgcPts} poin) menghadapi rival langsung ${gapTextId}.`
+      : `Bertandang ke ${venueId} menghadapi ${oppRankId} ${oppName} (${oppPts} poin) merupakan laga 6 poin krusial bagi PSGC Ciamis (P${psgcRank}, ${psgcPts} poin) melawan rival langsung ${gapTextId}.`;
+    s1En = isHome
+      ? `Hosting ${oppRankEn} ${oppName} (${oppPts} pts) at ${venueEn} is a pivotal six-pointer for PSGC Ciamis (P${psgcRank}, ${psgcPts} pts) against a direct rival ${gapTextEn}.`
+      : `Traveling to ${venueEn} to face ${oppRankEn} ${oppName} (${oppPts} pts) is a pivotal six-pointer for PSGC Ciamis (P${psgcRank}, ${psgcPts} pts) against a direct rival ${gapTextEn}.`;
+  } else if (classification === 'calculated_win') {
+    s1Id = isHome
+      ? `Menjamu ${oppRankId} ${oppName} (${oppPts} poin) di ${venueId} menjadi target menang realistis bagi PSGC Ciamis (P${psgcRank}, ${psgcPts} poin) untuk mengamankan 3 poin penuh di kandang.`
+      : `Bertandang ke ${venueId} menghadapi ${oppRankId} ${oppName} (${oppPts} poin) membuka peluang target menang bagi PSGC Ciamis (P${psgcRank}, ${psgcPts} poin) untuk membawa pulang poin penuh.`;
+    s1En = isHome
+      ? `Hosting ${oppRankEn} ${oppName} (${oppPts} pts) at ${venueEn} presents a realistic win target for PSGC Ciamis (P${psgcRank}, ${psgcPts} pts) to secure all three points at home.`
+      : `Visiting ${venueEn} to face ${oppRankEn} ${oppName} (${oppPts} pts) offers a realistic win target for PSGC Ciamis (P${psgcRank}, ${psgcPts} pts) to claim full points on the road.`;
+  } else if (classification === 'tough') {
+    const gapPhraseId = oppPts > psgcPts ? ` dengan selisih ${ptsDiff} poin di papan klasemen` : '';
+    const gapPhraseEn = oppPts > psgcPts ? ` with a ${ptsDiff}-point gap in the standings` : '';
+    s1Id = isHome
+      ? `Menjamu ${oppRankId} ${oppName} (${oppPts} poin) di ${venueId}, PSGC Ciamis (P${psgcRank}, ${psgcPts} poin) menghadapi tantangan berat${gapPhraseId}.`
+      : `Bertandang ke ${venueId} untuk menghadapi ${oppRankId} ${oppName} (${oppPts} poin), PSGC Ciamis (P${psgcRank}, ${psgcPts} poin) dihadapkan pada tantangan berat${gapPhraseId}.`;
+    s1En = isHome
+      ? `Hosting ${oppRankEn} ${oppName} (${oppPts} pts) at ${venueEn}, PSGC Ciamis (P${psgcRank}, ${psgcPts} pts) face a tough fixture${gapPhraseEn}.`
+      : `Traveling to ${venueEn} to face ${oppRankEn} ${oppName} (${oppPts} pts), PSGC Ciamis (P${psgcRank}, ${psgcPts} pts) face a tough away fixture${gapPhraseEn}.`;
+  } else {
+    s1Id = isHome
+      ? `Menjamu ${oppRankId} ${oppName} (${oppPts} poin) di ${venueId}, PSGC Ciamis (P${psgcRank}, ${psgcPts} poin) diprediksi menjalani laga ketat yang berimbang.`
+      : `Bertandang ke ${venueId} menghadapi ${oppRankId} ${oppName} (${oppPts} poin), PSGC Ciamis (P${psgcRank}, ${psgcPts} poin) berupaya mencuri poin dalam laga ketat.`;
+    s1En = isHome
+      ? `Hosting ${oppRankEn} ${oppName} (${oppPts} pts) at ${venueEn}, PSGC Ciamis (P${psgcRank}, ${psgcPts} pts) face a tightly contested home fixture.`
+      : `Traveling to ${venueEn} to meet ${oppRankEn} ${oppName} (${oppPts} pts), PSGC Ciamis (P${psgcRank}, ${psgcPts} pts) aim to earn points in an evenly matched away tie.`;
+  }
+
+  // Sentence 2: Live 5-Match Form + Attack/Defense Statistical Contrast
+  const oppFormId = oppForm.count > 0
+    ? ` (${oppForm.wins} menang, ${oppForm.draws} seri, ${oppForm.losses} kalah dalam ${oppForm.count} laga terakhir)`
+    : '';
+  const oppFormEn = oppForm.count > 0
+    ? ` (${oppForm.wins}W-${oppForm.draws}D-${oppForm.losses}L in their last ${oppForm.count})`
+    : '';
+
+  const psgcAvgGfStr = psgcStats?.avgGf ?? psgcAvgGf.toFixed(1);
+  const psgcAvgGaStr = psgcStats?.avgGa ?? psgcAvgGa.toFixed(1);
+  const oppAvgGfStr = oppStats?.avgGf ?? oppAvgGf.toFixed(1);
+  const oppAvgGaStr = oppStats?.avgGa ?? oppAvgGa.toFixed(1);
+
+  let psgcFormClauseId = '';
+  let psgcFormClauseEn = '';
+  if (psgcForm.hot) {
+    psgcFormClauseId = `sementara PSGC membawa tren positif (${psgcForm.wins} menang dari ${psgcForm.count} laga terakhir) dengan produktivitas ${psgcAvgGfStr} gol/laga`;
+    psgcFormClauseEn = `while PSGC carry strong momentum (${psgcForm.wins} wins in their last ${psgcForm.count}) averaging ${psgcAvgGfStr} goals scored per match`;
+  } else if (psgcForm.winless) {
+    psgcFormClauseId = `sementara PSGC sedang memburu kemenangan perdana dalam ${psgcForm.count} laga terakhir dengan rata-rata ${psgcAvgGfStr} gol memasukkan dan ${psgcAvgGaStr} kebobolan per laga`;
+    psgcFormClauseEn = `while PSGC are seeking a first win in ${psgcForm.count} matches, averaging ${psgcAvgGfStr} goals scored and ${psgcAvgGaStr} conceded per match`;
+  } else if (psgcForm.count > 0) {
+    psgcFormClauseId = `sementara PSGC mencatat ${psgcForm.wins}M-${psgcForm.draws}S-${psgcForm.losses}K dalam ${psgcForm.count} laga terakhir (${psgcAvgGfStr} gol memasukkan, ${psgcAvgGaStr} kebobolan per laga)`;
+    psgcFormClauseEn = `while PSGC hold a ${psgcForm.wins}W-${psgcForm.draws}D-${psgcForm.losses}L run across their last ${psgcForm.count} (${psgcAvgGfStr} scored, ${psgcAvgGaStr} conceded per match)`;
+  } else {
+    psgcFormClauseId = `sementara PSGC mencatat rata-rata ${psgcAvgGfStr} gol memasukkan dan ${psgcAvgGaStr} kebobolan per laga`;
+    psgcFormClauseEn = `while PSGC average ${psgcAvgGfStr} goals scored and ${psgcAvgGaStr} conceded per match`;
+  }
+
+  let s2Id = '';
+  let s2En = '';
+  if (oppAvgGa >= 1.6) {
+    s2Id = `${oppName} memiliki lini belakang yang rentan dengan rata-rata kebobolan ${oppAvgGaStr} gol/laga${oppFormId}, ${psgcFormClauseId}.`;
+    s2En = `${oppName} have struggled defensively, conceding ${oppAvgGaStr} goals per match${oppFormEn}, ${psgcFormClauseEn}.`;
+  } else if (oppAvgGa <= 1.0 && oppAvgGf >= 1.4) {
+    s2Id = `${oppName} tampil solid di kedua sisi dengan produktivitas ${oppAvgGfStr} gol/laga dan kebobolan hanya ${oppAvgGaStr} gol/laga${oppFormId}, ${psgcFormClauseId}.`;
+    s2En = `${oppName} are balanced at both ends with ${oppAvgGfStr} goals scored and just ${oppAvgGaStr} conceded per match${oppFormEn}, ${psgcFormClauseEn}.`;
+  } else if (oppAvgGa <= 1.0) {
+    s2Id = `${oppName} memiliki pertahanan rapat yang hanya kebobolan ${oppAvgGaStr} gol/laga${oppFormId}, ${psgcFormClauseId}.`;
+    s2En = `${oppName} boast a disciplined backline conceding only ${oppAvgGaStr} goals per match${oppFormEn}, ${psgcFormClauseEn}.`;
+  } else if (oppAvgGf >= 1.7) {
+    s2Id = `${oppName} datang dengan lini serang produktif berbekal ${oppAvgGfStr} gol/laga${oppFormId}, ${psgcFormClauseId}.`;
+    s2En = `${oppName} bring a prolific attack averaging ${oppAvgGfStr} goals per match${oppFormEn}, ${psgcFormClauseEn}.`;
+  } else {
+    s2Id = `${oppName} mencatat rata-rata ${oppAvgGfStr} gol memasukkan dan ${oppAvgGaStr} kebobolan per laga${oppFormId}, ${psgcFormClauseId}.`;
+    s2En = `${oppName} average ${oppAvgGfStr} goals scored and ${oppAvgGaStr} conceded per match${oppFormEn}, ${psgcFormClauseEn}.`;
+  }
+
+  // Sentence 3: Purely factual Head-to-Head + Current Standings Situation (zero tactical coaching jargon)
+  let h2hClauseId = 'Pertandingan ini merupakan pertemuan perdana kedua tim musim ini';
+  let h2hClauseEn = 'This match marks the first meeting between both sides this season';
+  const lm = h2h && h2h.lastMeeting ? h2h.lastMeeting : null;
+  if (lm) {
+    if (lm.outcome === 'W') {
+      h2hClauseId = `Pada pertemuan terakhir di Pekan ${lm.pekan}, PSGC mencatat kemenangan ${lm.psgcGoals}-${lm.oppGoals} atas ${oppName}`;
+      h2hClauseEn = `In their last meeting in Matchweek ${lm.pekan}, PSGC recorded a ${lm.psgcGoals}-${lm.oppGoals} win over ${oppName}`;
+    } else if (lm.outcome === 'D') {
+      if (lm.psgcGoals === 0 && lm.oppGoals === 0) {
+        h2hClauseId = `Pada pertemuan terakhir di Pekan ${lm.pekan}, kedua tim bermain imbang tanpa gol 0-0`;
+        h2hClauseEn = `In their last meeting in Matchweek ${lm.pekan}, both sides played out a goalless 0-0 draw`;
+      } else {
+        h2hClauseId = `Pada pertemuan terakhir di Pekan ${lm.pekan}, kedua tim berbagi angka dengan skor ${lm.psgcGoals}-${lm.oppGoals}`;
+        h2hClauseEn = `In their last meeting in Matchweek ${lm.pekan}, both sides shared the points in a ${lm.psgcGoals}-${lm.oppGoals} draw`;
+      }
+    } else {
+      h2hClauseId = `Pada pertemuan terakhir di Pekan ${lm.pekan}, PSGC takluk ${lm.psgcGoals}-${lm.oppGoals} dari ${oppName}`;
+      h2hClauseEn = `In their last meeting in Matchweek ${lm.pekan}, PSGC suffered a ${lm.psgcGoals}-${lm.oppGoals} defeat to ${oppName}`;
+    }
+  }
+
+  let standingClauseId = '';
+  let standingClauseEn = '';
+  if (psgcRank === 9 && gapToSafeZone > 0) {
+    const cushionId = leadOverDirectRelegation > 0
+      ? ` dan unggul ${leadOverDirectRelegation} poin atas juru kunci (${p10Club})`
+      : '';
+    const cushionEn = leadOverDirectRelegation > 0
+      ? ` while holding a ${leadOverDirectRelegation}-point cushion above bottom-placed ${p10Club}`
+      : '';
+    standingClauseId = `sementara di klasemen saat ini PSGC terpaut ${gapToSafeZone} poin dari zona aman (${p8Club})${cushionId}`;
+    standingClauseEn = `while in the current standings PSGC sit ${gapToSafeZone} ${gapToSafeZone === 1 ? 'point' : 'points'} behind the Safe Zone (${p8Club})${cushionEn}`;
+  } else if (psgcRank === 9 && gapToSafeZone === 0) {
+    standingClauseId = `sementara di klasemen saat ini PSGC mengoleksi poin yang sama dengan batas zona aman (${p8Club})`;
+    standingClauseEn = `while in the current standings PSGC sit level on points with the Safe Zone threshold (${p8Club})`;
+  } else if (psgcRank === 10) {
+    standingClauseId = `sementara di klasemen saat ini PSGC masih berada di dasar klasemen dan membutuhkan tambahan poin untuk beranjak dari zona degradasi langsung`;
+    standingClauseEn = `while in the current standings PSGC remain at the foot of the table in need of points to climb out of direct relegation`;
+  } else if (psgcRank <= 2) {
+    standingClauseId = `sementara di klasemen saat ini PSGC berada di jalur papan atas klasemen`;
+    standingClauseEn = `while in the current standings PSGC occupy a top-two promotion spot`;
+  } else if (gapToSafeZone < 0) {
+    const safeLead = Math.abs(gapToSafeZone);
+    standingClauseId = `sementara di klasemen saat ini PSGC unggul ${safeLead} poin di dalam zona aman`;
+    standingClauseEn = `while in the current standings PSGC hold a ${safeLead}-point buffer inside the Safe Zone`;
+  } else {
+    standingClauseId = `sementara di klasemen saat ini PSGC masih bersaing ketat di papan tengah dan bawah`;
+    standingClauseEn = `while in the current standings PSGC remain in a tight battle for points`;
+  }
+
+  const s3Id = `${h2hClauseId}, ${standingClauseId}.`;
+  const s3En = `${h2hClauseEn}, ${standingClauseEn}.`;
+
+  return {
+    id: `${s1Id} ${s2Id} ${s3Id}`,
+    en: `${s1En} ${s2En} ${s3En}`
+  };
+}
+
+/**
+ * Compute concrete Win / Draw / Loss table impact scenarios for PSGC Ciamis
+ * based on live official standings.
+ */
+export function buildMatchOutcomeScenarios(ctx) {
+  const {
+    psgcRank,
+    psgcPoints,
+    psgcGd,
+    standings,
+    p8Club,
+    p10Club,
+    gapToSafeZone
+  } = ctx;
+
+  const sorted = Array.isArray(standings)
+    ? [...standings].sort((a, b) => (a.posisi || 99) - (b.posisi || 99))
+    : [];
+
+  const rivalAbove = sorted.find((t) => t.posisi === psgcRank - 1) || null;
+  const secondAbove = sorted.find((t) => t.posisi === psgcRank - 2) || null;
+  const rivalBelow = sorted.find((t) => t.posisi === psgcRank + 1) || null;
+  const p8Team = sorted.find((t) => t.posisi === 8) || null;
+
+  const winPts = psgcPoints + 3;
+  const drawPts = psgcPoints + 1;
+  const lossPts = psgcPoints;
+
+  const aboveName = rivalAbove ? formatShortClubLabel(rivalAbove.klub) : p8Club;
+  const secondAboveName = secondAbove ? formatShortClubLabel(secondAbove.klub) : '';
+  const belowName = rivalBelow ? formatShortClubLabel(rivalBelow.klub) : p10Club;
+  const p8Name = p8Team ? formatShortClubLabel(p8Team.klub) : p8Club;
+
+  // --- WIN SCENARIO (+3 pts) ---
+  let winId = '';
+  let winEn = '';
+  if (psgcRank === 9) {
+    if (p8Team && winPts > p8Team.poin) {
+      if (secondAbove && winPts > secondAbove.poin) {
+        winId = `Koleksi naik menjadi ${winPts} poin. Berpeluang melompat ke zona aman (P8) hingga P${secondAbove.posisi}, menyalip ${p8Name} (${p8Team.poin} poin) dan ${secondAboveName} (${secondAbove.poin} poin) tergantung hasil laga mereka.`;
+        winEn = `Moves to ${winPts} pts. Opens a path into the Safe Zone (P8) and potentially up to P${secondAbove.posisi}, overtaking ${p8Name} (${p8Team.poin} pts) and ${secondAboveName} (${secondAbove.poin} pts) depending on their results.`;
+      } else if (secondAbove && winPts === secondAbove.poin) {
+        winId = `Koleksi naik menjadi ${winPts} poin. Berpeluang naik ke zona aman (P8) menyalip ${p8Name} (${p8Team.poin} poin) sekaligus menyamai poin ${secondAboveName} (${secondAbove.poin} poin di P${secondAbove.posisi}).`;
+        winEn = `Moves to ${winPts} pts. Opens a path into the Safe Zone (P8) past ${p8Name} (${p8Team.poin} pts) while pulling level with ${secondAboveName} (${secondAbove.poin} pts in P${secondAbove.posisi}).`;
+      } else {
+        winId = `Koleksi naik menjadi ${winPts} poin. Berpeluang langsung menembus zona aman (P8) menyalip ${p8Name} (${p8Team.poin} poin) apabila rival gagal menang.`;
+        winEn = `Moves to ${winPts} pts. Opens a direct path into the Safe Zone (P8) past ${p8Name} (${p8Team.poin} pts) if the rival fails to win.`;
+      }
+    } else if (p8Team && winPts === p8Team.poin) {
+      winId = `Koleksi naik menjadi ${winPts} poin. Menyamai perolehan poin ${p8Name} di batas zona aman (P8) dan membuka peluang naik peringkat jika unggul selisih gol.`;
+      winEn = `Moves to ${winPts} pts. Pulls level with ${p8Name} on the Safe Zone threshold (P8) with a chance to climb on goal difference.`;
+    } else {
+      const remGap = (p8Team ? p8Team.poin : psgcPoints + gapToSafeZone) - winPts;
+      winId = `Koleksi naik menjadi ${winPts} poin. Memangkas jarak dengan zona aman (${p8Name}) menjadi ${remGap} poin sekaligus menjauh dari ancaman degradasi langsung.`;
+      winEn = `Moves to ${winPts} pts. Cuts the gap to the Safe Zone (${p8Name}) to ${remGap} ${remGap === 1 ? 'point' : 'points'} while pulling clear of direct relegation.`;
+    }
+  } else if (psgcRank === 10) {
+    if (rivalAbove && winPts >= rivalAbove.poin) {
+      winId = `Koleksi naik menjadi ${winPts} poin. Berpeluang lepas dari posisi juru kunci dengan menyamai atau menyalip ${aboveName} (${rivalAbove.poin} poin di P9).`;
+      winEn = `Moves to ${winPts} pts. Creates an opening to leave bottom place by catching or overtaking ${aboveName} (${rivalAbove.poin} pts in P9).`;
+    } else {
+      winId = `Koleksi naik menjadi ${winPts} poin. Memangkas ketertinggalan dari peringkat 9 dan menjaga peluang lolos dari degradasi langsung.`;
+      winEn = `Moves to ${winPts} pts. Trims the deficit to 9th place and keeps survival hopes alive.`;
+    }
+  } else if (rivalAbove && winPts >= rivalAbove.poin) {
+    winId = `Koleksi naik menjadi ${winPts} poin. Berpeluang naik ke P${rivalAbove.posisi} menyalip ${aboveName} (${rivalAbove.poin} poin) serta memperkuat posisi di zona aman.`;
+    winEn = `Moves to ${winPts} pts. Creates a chance to climb to P${rivalAbove.posisi} past ${aboveName} (${rivalAbove.poin} pts) and strengthen their Safe Zone standing.`;
+  } else {
+    winId = `Koleksi naik menjadi ${winPts} poin. Memperkokoh posisi di P${psgcRank} dan memperlebar jarak aman dari pesaing di bawahnya.`;
+    winEn = `Moves to ${winPts} pts. Consolidates P${psgcRank} and widens the buffer over chasing clubs below.`;
+  }
+
+  // --- DRAW SCENARIO (+1 pt) ---
+  let drawId = '';
+  let drawEn = '';
+  if (rivalAbove && drawPts > rivalAbove.poin) {
+    drawId = `Koleksi menjadi ${drawPts} poin. Berpeluang menyalip ${aboveName} (${rivalAbove.poin} poin di P${rivalAbove.posisi}) apabila mereka kalah pada pekan ini.`;
+    drawEn = `Moves to ${drawPts} pts. Could overtake ${aboveName} (${rivalAbove.poin} pts in P${rivalAbove.posisi}) if they lose this matchweek.`;
+  } else if (rivalAbove && drawPts === rivalAbove.poin) {
+    const gdPsgcStr = psgcGd > 0 ? `+${psgcGd}` : String(psgcGd);
+    const gdRivStr = rivalAbove.gd > 0 ? `+${rivalAbove.gd}` : String(rivalAbove.gd);
+    if (psgcGd < rivalAbove.gd) {
+      drawId = `Koleksi menjadi ${drawPts} poin. Menyamai poin ${aboveName} (P${rivalAbove.posisi}), namun masih tertinggal selisih gol (${gdPsgcStr} vs ${gdRivStr}) sehingga posisi tetap bergantung pada kekalahan rival.`;
+      drawEn = `Moves to ${drawPts} pts. Pulls level on points with ${aboveName} (P${rivalAbove.posisi}), though trailing on goal difference (${gdPsgcStr} vs ${gdRivStr}), leaving a climb dependent on a heavy rival loss.`;
+    } else {
+      drawId = `Koleksi menjadi ${drawPts} poin. Menyamai poin ${aboveName} (P${rivalAbove.posisi}) dengan keunggulan selisih gol (${gdPsgcStr} vs ${gdRivStr}) jika mereka kalah.`;
+      drawEn = `Moves to ${drawPts} pts. Pulls level with ${aboveName} (P${rivalAbove.posisi}) holding the goal difference edge (${gdPsgcStr} vs ${gdRivStr}) if they lose.`;
+    }
+  } else if (rivalAbove) {
+    const gapAfterDraw = rivalAbove.poin - drawPts;
+    const belowNoteId = rivalBelow
+      ? ` sambil menjaga jarak +${drawPts - rivalBelow.poin} poin atas ${belowName} (P${rivalBelow.posisi})`
+      : '';
+    const belowNoteEn = rivalBelow
+      ? ` while keeping a +${drawPts - rivalBelow.poin}-point buffer over ${belowName} (P${rivalBelow.posisi})`
+      : '';
+    drawId = `Koleksi menjadi ${drawPts} poin. Masih tertinggal ${gapAfterDraw} poin dari ${aboveName} (P${rivalAbove.posisi})${belowNoteId}.`;
+    drawEn = `Moves to ${drawPts} pts. Remains ${gapAfterDraw} ${gapAfterDraw === 1 ? 'point' : 'points'} behind ${aboveName} (P${rivalAbove.posisi})${belowNoteEn}.`;
+  } else {
+    drawId = `Koleksi menjadi ${drawPts} poin. Menambah tabungan poin untuk menjaga posisi di papan atas klasemen.`;
+    drawEn = `Moves to ${drawPts} pts. Adds a valuable point to protect top spot in the table.`;
+  }
+
+  // --- LOSS SCENARIO (+0 pts) ---
+  let lossId = '';
+  let lossEn = '';
+  const maxGapAbove = rivalAbove ? (rivalAbove.poin + 3) - lossPts : 0;
+  const minLeadBelow = rivalBelow ? lossPts - (rivalBelow.poin + 3) : null;
+
+  if (rivalAbove && rivalBelow) {
+    if (minLeadBelow <= 0) {
+      lossId = `Tertahan di ${lossPts} poin (P${psgcRank}). Jarak dari ${aboveName} (P${rivalAbove.posisi}) bisa melebar hingga ${maxGapAbove} poin, sekaligus rawan disalip ${belowName} (${rivalBelow.poin} poin) jika mereka menang.`;
+      lossEn = `Remains on ${lossPts} pts (P${psgcRank}). The gap to ${aboveName} (P${rivalAbove.posisi}) could stretch to ${maxGapAbove} pts, while risking being overtaken by ${belowName} (${rivalBelow.poin} pts) if they win.`;
+    } else {
+      lossId = `Tertahan di ${lossPts} poin (P${psgcRank}). Jarak dari ${aboveName} (P${rivalAbove.posisi}) berpotensi melebar hingga ${maxGapAbove} poin jika rival menang, sementara keunggulan atas ${belowName} (${rivalBelow.poin} poin) bisa menyusut menjadi ${minLeadBelow} poin.`;
+      lossEn = `Remains on ${lossPts} pts (P${psgcRank}). The gap to ${aboveName} (P${rivalAbove.posisi}) could widen to ${maxGapAbove} pts if they win, while the cushion over ${belowName} (${rivalBelow.poin} pts) could shrink to ${minLeadBelow} pts.`;
+    }
+  } else if (rivalAbove) {
+    lossId = `Tertahan di ${lossPts} poin (P${psgcRank}). Ketertinggalan dari ${aboveName} (P${rivalAbove.posisi}) berpotensi melebar hingga ${maxGapAbove} poin apabila rival menang.`;
+    lossEn = `Remains on ${lossPts} pts (P${psgcRank}). The deficit to ${aboveName} (P${rivalAbove.posisi}) could widen to ${maxGapAbove} pts if they win.`;
+  } else if (rivalBelow) {
+    lossId = `Tertahan di ${lossPts} poin (P1). Keunggulan atas ${belowName} (${rivalBelow.poin} poin di P2) berpotensi terpangkas apabila pesaing menang.`;
+    lossEn = `Remains on ${lossPts} pts (P1). The lead over ${belowName} (${rivalBelow.poin} pts in P2) could narrow if the challenger wins.`;
+  } else {
+    lossId = `Tertahan di ${lossPts} poin tanpa tambahan angka pekan ini.`;
+    lossEn = `Remains on ${lossPts} pts with no points gained this matchweek.`;
+  }
+
+  return {
+    win: { pts: winPts, delta: '+3', id: winId, en: winEn },
+    draw: { pts: drawPts, delta: '+1', id: drawId, en: drawEn },
+    loss: { pts: lossPts, delta: '+0', id: lossId, en: lossEn }
+  };
+}
+
+/**
+ * Inspect fixtures on the same matchweek for the closest rival(s) directly above PSGC
+ * (or directly below if PSGC is P1) and estimate their likely match outcome via Poisson model
+ * — or report the actual FT score if that rival's match has already finished.
+ */
+export function computeRivalsAboveOutlook(standings, fixtures, pekan, psgcRank, psgcPoints, psgcOpponent) {
+  if (!Array.isArray(standings) || !Array.isArray(fixtures)) return [];
+
+  const sorted = [...standings].sort((a, b) => (a.posisi || 99) - (b.posisi || 99));
+  const weekObj = fixtures.find((w) => Number(w.pekan) === Number(pekan));
+  const weekMatches = weekObj && Array.isArray(weekObj.pertandingan) ? weekObj.pertandingan : [];
+
+  // Select nearest rival directly above PSGC (plus 2nd rival above if within 4 pts or if 1st rival plays PSGC directly)
+  const targetRivals = [];
+  if (psgcRank > 1) {
+    const r1 = sorted.find((t) => t.posisi === psgcRank - 1);
+    const r2 = sorted.find((t) => t.posisi === psgcRank - 2);
+    if (r1) targetRivals.push(r1);
+    const r1IsPsgcOpp = r1 && normalizeClubKey(r1.klub) === normalizeClubKey(psgcOpponent);
+    if (r2 && ((r2.poin - psgcPoints) <= 4 || r1IsPsgcOpp)) {
+      targetRivals.push(r2);
+    }
+  } else {
+    const rBelow = sorted.find((t) => t.posisi === 2);
+    if (rBelow) targetRivals.push(rBelow);
+  }
+
+  return targetRivals.map((rival) => {
+    const rivalKey = normalizeClubKey(rival.klub);
+    const rivalShort = formatShortClubLabel(rival.klub);
+    const rivalPos = rival.posisi;
+    const rivalPts = rival.poin;
+
+    // Check if rival faces PSGC directly this week
+    if (rivalKey === normalizeClubKey(psgcOpponent)) {
+      return {
+        rivalName: rival.klub,
+        rivalShort,
+        rivalPos,
+        rivalPts,
+        isDirectVsPsgc: true,
+        isFinished: false,
+        matchup: {
+          id: 'Menghadapi PSGC Ciamis secara langsung pekan ini',
+          en: 'Facing PSGC Ciamis directly this matchweek'
+        },
+        probs: null,
+        outlook: {
+          id: `Hasil laga langsung ini sepenuhnya menentukan perubahan jarak poin PSGC dengan ${rivalShort}.`,
+          en: `This direct head-to-head fixture directly determines the points gap between PSGC and ${rivalShort}.`
+        }
+      };
+    }
+
+    // Locate rival's match in this exact matchweek
+    const match = weekMatches.find(
+      (m) => normalizeClubKey(m.timHome) === rivalKey || normalizeClubKey(m.timAway) === rivalKey
+    );
+
+    if (!match) {
+      return null;
+    }
+
+    const rivalIsHome = normalizeClubKey(match.timHome) === rivalKey;
+    const oppRaw = rivalIsHome ? match.timAway : match.timHome;
+    const oppTeam = findTeamInStandings(standings, oppRaw);
+    const oppPos = oppTeam ? oppTeam.posisi : 5;
+    const oppPts = oppTeam ? oppTeam.poin : 0;
+    const oppShort = formatShortClubLabel(oppRaw);
+
+    const venueTagId = rivalIsHome ? 'Kandang' : 'Tandang';
+    const venueTagEn = rivalIsHome ? 'Home' : 'Away';
+
+    if (isMatchFinished(match)) {
+      const sh = Number(match.skorHome);
+      const sa = Number(match.skorAway);
+      const rivalGoals = rivalIsHome ? sh : sa;
+      const oppGoals = rivalIsHome ? sa : sh;
+      const outcome = rivalGoals > oppGoals ? 'W' : rivalGoals < oppGoals ? 'L' : 'D';
+      const scoreText = `${rivalGoals}-${oppGoals}`;
+
+      const outlookId = outcome === 'W'
+        ? `Sudah selesai (FT ${scoreText}): ${rivalShort} meraih 3 poin penuh atas ${oppShort}.`
+        : outcome === 'D'
+          ? `Sudah selesai (FT ${scoreText}): ${rivalShort} hanya menambah 1 poin saat bertemu ${oppShort}.`
+          : `Sudah selesai (FT ${scoreText}): ${rivalShort} kalah dari ${oppShort}, membuka peluang bagi PSGC.`;
+      const outlookEn = outcome === 'W'
+        ? `Finished (FT ${scoreText}): ${rivalShort} secured all 3 points against ${oppShort}.`
+        : outcome === 'D'
+          ? `Finished (FT ${scoreText}): ${rivalShort} dropped 2 points in a draw against ${oppShort}.`
+          : `Finished (FT ${scoreText}): ${rivalShort} lost to ${oppShort}, opening an opportunity for PSGC.`;
+
+      return {
+        rivalName: rival.klub,
+        rivalShort,
+        rivalPos,
+        rivalPts,
+        isDirectVsPsgc: false,
+        isFinished: true,
+        finishedScore: `${sh} - ${sa}`,
+        finishedOutcome: outcome,
+        matchup: {
+          id: `vs P${oppPos} ${oppShort} (${venueTagId})`,
+          en: `vs P${oppPos} ${oppShort} (${venueTagEn})`
+        },
+        probs: null,
+        outlook: { id: outlookId, en: outlookEn }
+      };
+    }
+
+    // Upcoming rival match: compute objective Poisson win/draw/loss probabilities
+    const homeRank = rivalIsHome ? rivalPos : oppPos;
+    const awayRank = rivalIsHome ? oppPos : rivalPos;
+    const p = computeSingleMatchProbabilities(homeRank, awayRank, rivalIsHome);
+    const rivalWinPct = p.psgcWin;
+    const drawPct = p.draw;
+    const rivalLossPct = p.oppWin;
+    const dropPtsPct = +(drawPct + rivalLossPct).toFixed(1);
+
+    let outlookId = '';
+    let outlookEn = '';
+    if (rivalLossPct >= 45) {
+      outlookId = `Laga berat bagi ${rivalShort} melawan tim peringkat ${oppPos} (${oppPts} poin) dengan peluang kehilangan poin mencapai ${dropPtsPct}%.`;
+      outlookEn = `Tough matchup for ${rivalShort} against P${oppPos} ${oppShort} (${oppPts} pts), carrying a ${dropPtsPct}% chance to drop points.`;
+    } else if (rivalWinPct >= 48) {
+      outlookId = `${rivalShort} cukup diunggulkan menang (${rivalWinPct}%) atas ${oppShort}, sehingga PSGC perlu mencuri poin agar jarak tidak melebar.`;
+      outlookEn = `${rivalShort} are favored to win (${rivalWinPct}%) against ${oppShort}, making points important for PSGC to stay in touch.`;
+    } else {
+      outlookId = `Pertandingan cenderung berimbang dengan peluang ${rivalShort} kehilangan poin (seri/kalah) sebesar ${dropPtsPct}%.`;
+      outlookEn = `Balanced fixture with a ${dropPtsPct}% combined chance for ${rivalShort} to drop points (draw or loss).`;
+    }
+
+    return {
+      rivalName: rival.klub,
+      rivalShort,
+      rivalPos,
+      rivalPts,
+      oppShort,
+      oppPos,
+      oppPts,
+      rivalIsHome,
+      isDirectVsPsgc: false,
+      isFinished: false,
+      matchup: {
+        id: `vs P${oppPos} ${oppShort} (${venueTagId})`,
+        en: `vs P${oppPos} ${oppShort} (${venueTagEn})`
+      },
+      probs: {
+        win: rivalWinPct,
+        draw: drawPct,
+        loss: rivalLossPct,
+        dropPts: dropPtsPct
+      },
+      outlook: { id: outlookId, en: outlookEn }
+    };
+  }).filter(Boolean);
 }
 
 /**
@@ -902,6 +1214,8 @@ export function calculatePsgcOdds(customStandings = null, customFixtures = null)
   const directRelegPct = +(100.0 - promoPct - survivalPct - playoffPct).toFixed(1);
 
   const isBaselinePekan9 = matchesPlayed === 9 && currentRank === 9 && r2PsgcMatches.every(item => !isMatchFinished(item.match));
+  const p8Club = formatShortClubLabel(p8.klub || 'Adhyaksa FC');
+  const p10Club = formatShortClubLabel(p10.klub || 'Persiku');
 
   // Build remaining Putaran 2 fixtures dynamically (filtering out finished FT matches)
   const remainingR2Fixtures = PSGC_PUTARAN_2_SCHEDULE.reduce((acc, base) => {
@@ -919,7 +1233,8 @@ export function calculatePsgcOdds(customStandings = null, customFixtures = null)
     const homeRank = base.isHome ? currentRank : liveOppPos;
     const awayRank = base.isHome ? liveOppPos : currentRank;
     const matchProbabilities = computeSingleMatchProbabilities(homeRank, awayRank, base.isHome);
-    const tacticalPreview = getTacticalPreview(base.pekan, base.opponent);
+    const resolvedVenue = (liveMatch && liveMatch.stadion) || base.venue;
+    const h2h = computePsgcHeadToHead(fixtures, base.opponent);
 
     const psgcStats = {
       gf: psgc.gf || 0,
@@ -943,18 +1258,60 @@ export function calculatePsgcOdds(customStandings = null, customFixtures = null)
       form: getTeamFormHistory(standings, fixtures, base.opponent)
     };
 
+    const outcomeScenarios = buildMatchOutcomeScenarios({
+      psgcRank: currentRank,
+      psgcPoints: currentPoints,
+      psgcGd: currentGd,
+      standings,
+      oppRank: liveOppPos,
+      oppShort: base.opponentShort || formatShortClubLabel(base.opponent),
+      p8Club,
+      p10Club,
+      gapToSafeZone,
+      leadOverDirectRelegation
+    });
+    const rivalsOutlook = acc.length === 0
+      ? computeRivalsAboveOutlook(standings, fixtures, base.pekan, currentRank, currentPoints, base.opponent)
+      : [];
+
+    const tacticalPreview = {
+      pekan: base.pekan,
+      opponentKey: normalizeClubKey(base.opponent),
+      isDynamic: true,
+      tacticalNarrative: generateDynamicTacticalNarrative({
+        pekan: base.pekan,
+        isHome: base.isHome,
+        venue: resolvedVenue,
+        opponent: base.opponent,
+        opponentShort: base.opponentShort || formatShortClubLabel(base.opponent),
+        classification: analysis.classification,
+        isSixPointer: analysis.isSixPointer,
+        psgcRank: currentRank,
+        psgcStats,
+        oppRank: liveOppPos,
+        oppStats,
+        h2h,
+        gapToSafeZone,
+        leadOverDirectRelegation,
+        p8Club,
+        p10Club
+      }),
+      outcomeScenarios,
+      rivalsOutlook
+    };
+
     acc.push({
       ...base,
       tanggal: (liveMatch && liveMatch.tanggal) || base.tanggal,
       waktu: (liveMatch && liveMatch.waktu) || base.waktu,
-      venue: (liveMatch && liveMatch.stadion) || base.venue,
+      venue: resolvedVenue,
       opponentLogo: oppLogo,
       opponentPos: analysis.opponentPos,
       classification: analysis.classification,
       isSixPointer: analysis.isSixPointer,
       noteKey: analysis.noteKey,
       dynamicNote: analysis.dynamicNote,
-      h2h: computePsgcHeadToHead(fixtures, base.opponent),
+      h2h,
       tacticalPreview,
       matchProbabilities,
       teamStats: {
@@ -985,7 +1342,8 @@ export function calculatePsgcOdds(customStandings = null, customFixtures = null)
           const homeRank = isHome ? currentRank : liveOppPos;
           const awayRank = isHome ? liveOppPos : currentRank;
           const matchProbabilities = computeSingleMatchProbabilities(homeRank, awayRank, isHome);
-          const tacticalPreview = getTacticalPreview(pekan, opponent);
+          const resolvedVenue = m.stadion || (isHome ? 'Stadion Galuh Ciamis' : 'Stadion Tandang');
+          const h2h = computePsgcHeadToHead(fixtures, opponent);
 
           const psgcStats = {
             gf: psgc.gf || 0,
@@ -1009,6 +1367,46 @@ export function calculatePsgcOdds(customStandings = null, customFixtures = null)
             form: getTeamFormHistory(standings, fixtures, opponent)
           };
 
+          const outcomeScenarios = buildMatchOutcomeScenarios({
+            psgcRank: currentRank,
+            psgcPoints: currentPoints,
+            psgcGd: currentGd,
+            standings,
+            oppRank: liveOppPos,
+            oppShort,
+            p8Club,
+            p10Club,
+            gapToSafeZone,
+            leadOverDirectRelegation
+          });
+          const rivalsOutlook = computeRivalsAboveOutlook(standings, fixtures, pekan, currentRank, currentPoints, opponent);
+
+          const tacticalPreview = {
+            pekan,
+            opponentKey: normalizeClubKey(opponent),
+            isDynamic: true,
+            tacticalNarrative: generateDynamicTacticalNarrative({
+              pekan,
+              isHome,
+              venue: resolvedVenue,
+              opponent,
+              opponentShort: oppShort,
+              classification: analysis.classification,
+              isSixPointer: analysis.isSixPointer,
+              psgcRank: currentRank,
+              psgcStats,
+              oppRank: liveOppPos,
+              oppStats,
+              h2h,
+              gapToSafeZone,
+              leadOverDirectRelegation,
+              p8Club,
+              p10Club
+            }),
+            outcomeScenarios,
+            rivalsOutlook
+          };
+
           return {
             pekan,
             tanggal: m.tanggal || '',
@@ -1018,12 +1416,12 @@ export function calculatePsgcOdds(customStandings = null, customFixtures = null)
             opponentPos: liveOppPos,
             opponentLogo: (oppTeam && oppTeam.logo) || (isHome ? m.logoAway : m.logoHome) || CLUB_LOGOS[opponent] || '',
             isHome,
-            venue: m.stadion || (isHome ? 'Stadion Galuh Ciamis' : 'Stadion Tandang'),
+            venue: resolvedVenue,
             classification: analysis.classification,
             isSixPointer: analysis.isSixPointer,
             noteKey: null,
             dynamicNote: analysis.dynamicNote,
-            h2h: computePsgcHeadToHead(fixtures, opponent),
+            h2h,
             tacticalPreview,
             matchProbabilities,
             teamStats: {
@@ -1035,9 +1433,6 @@ export function calculatePsgcOdds(customStandings = null, customFixtures = null)
     : [];
 
   const activeRemainingFixtures = remainingR2Fixtures.length > 0 ? remainingR2Fixtures : remainingR3Fixtures;
-
-  const p8Club = formatShortClubLabel(p8.klub || 'Adhyaksa FC');
-  const p10Club = formatShortClubLabel(p10.klub || 'Persiku');
   const psgcLogo = (psgc && psgc.logo) || CLUB_LOGOS['PSGC Ciamis'] || '';
 
   const result = {
@@ -1176,7 +1571,7 @@ function buildH2hContentHtml(h2h, lang) {
 /**
  * Render a compact fixture card for subsequent Putaran 2 matches.
  */
-export function renderCompactFixtureCard(f, hero, lang) {
+export function renderCompactFixtureCard(f, hero, lang, extraClass = '') {
   let classBadge = '';
   if (f.classification === 'calculated_win') {
     classBadge = `<span class="psgc-badge psgc-badge-win">${t('psgc_class_calculated_win', {}, lang)}</span>`;
@@ -1215,7 +1610,7 @@ export function renderCompactFixtureCard(f, hero, lang) {
   const h2hData = buildH2hContentHtml(f.h2h, lang);
 
   return `
-    <div class="match-card-row psgc-fixture-card psgc-compact-card" data-pekan="${f.pekan}">
+    <div class="match-card-row psgc-fixture-card psgc-compact-card${extraClass ? ' ' + extraClass : ''}" data-pekan="${f.pekan}">
       <div class="match-ko-time">
         <span class="psgc-mw-pill">${mwLabel}</span>
         <span class="psgc-ko-date">
@@ -1279,9 +1674,107 @@ export function renderCompactFixtureCard(f, hero, lang) {
 }
 
 /**
+ * Render the 3-column Win / Draw / Loss Standings Impact Scenarios block.
+ */
+function renderOutcomeScenariosHtml(scenarios, lang) {
+  if (!scenarios || !scenarios.win || !scenarios.draw || !scenarios.loss) return '';
+  const isEn = lang === 'en';
+  const ptsUnit = t('psgc_feat_pts_short', {}, lang);
+
+  const items = [
+    { key: 'win', label: t('psgc_feat_scenario_win', {}, lang), data: scenarios.win },
+    { key: 'draw', label: t('psgc_feat_scenario_draw', {}, lang), data: scenarios.draw },
+    { key: 'loss', label: t('psgc_feat_scenario_loss', {}, lang), data: scenarios.loss }
+  ];
+
+  const cardsHtml = items.map(({ key, label, data }) => `
+    <div class="psgc-scenario-card psgc-scenario-${key}">
+      <div class="psgc-scenario-head">
+        <span class="psgc-scenario-pill ${key}">${label}</span>
+        <span class="psgc-scenario-pts">${data.pts} ${ptsUnit} <span>(${data.delta})</span></span>
+      </div>
+      <p class="psgc-scenario-desc">${isEn ? data.en : data.id}</p>
+    </div>
+  `).join('');
+
+  return `
+    <div class="psgc-feat-subblock psgc-scenarios-section">
+      <div class="psgc-feat-subblock-title">${t('psgc_feat_scenarios_heading', {}, lang)}</div>
+      <div class="psgc-scenarios-grid">
+        ${cardsHtml}
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * Render the Rivals Above PSGC Watch block showing their match on the same matchweek
+ * and Poisson probability outlook (or completed FT score).
+ */
+function renderRivalsOutlookHtml(rivals, pekan, psgcRank, lang) {
+  if (!Array.isArray(rivals) || rivals.length === 0) return '';
+  const isEn = lang === 'en';
+  const ptsUnit = t('psgc_feat_pts_short', {}, lang);
+  const headingBase = psgcRank === 1
+    ? t('psgc_feat_rivals_below_heading', {}, lang)
+    : t('psgc_feat_rivals_heading', {}, lang);
+  const mwTag = isEn ? `Matchweek ${pekan}` : `Pekan ${pekan}`;
+
+  const cardsHtml = rivals.map((r) => {
+    const matchupText = isEn ? r.matchup.en : r.matchup.id;
+    const outlookText = isEn ? r.outlook.en : r.outlook.id;
+
+    let probsHtml = '';
+    if (r.probs) {
+      const lblWin = isEn ? 'Win' : 'Menang';
+      const lblDraw = isEn ? 'Draw' : 'Seri';
+      const lblLoss = isEn ? 'Loss' : 'Kalah';
+      probsHtml = `
+        <div class="psgc-rival-probs-row">
+          <span class="psgc-rival-prob-chip">${lblWin} <strong>${r.probs.win}%</strong></span>
+          <span class="psgc-rival-prob-chip">${lblDraw} <strong>${r.probs.draw}%</strong></span>
+          <span class="psgc-rival-prob-chip">${lblLoss} <strong>${r.probs.loss}%</strong></span>
+        </div>
+        <div class="psgc-rival-mini-bar-track">
+          <div class="psgc-rival-mini-seg win" style="width: ${r.probs.win}%"></div>
+          <div class="psgc-rival-mini-seg draw" style="width: ${r.probs.draw}%"></div>
+          <div class="psgc-rival-mini-seg loss" style="width: ${r.probs.loss}%"></div>
+        </div>
+      `;
+    } else if (r.isFinished && r.finishedScore) {
+      probsHtml = `
+        <div class="psgc-rival-probs-row">
+          <span class="psgc-rival-prob-chip">FT <strong>${r.finishedScore}</strong></span>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="psgc-rival-watch-card">
+        <div class="psgc-rival-top-row">
+          <span class="psgc-rival-tag">P${r.rivalPos} ${r.rivalShort.toUpperCase()} <span class="psgc-rival-pts">(${r.rivalPts} ${ptsUnit})</span></span>
+          <span class="psgc-rival-matchup">${matchupText}</span>
+        </div>
+        ${probsHtml}
+        <p class="psgc-rival-outlook-text">${outlookText}</p>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="psgc-feat-subblock psgc-rivals-section">
+      <div class="psgc-feat-subblock-title">${headingBase} (${mwTag})</div>
+      <div class="psgc-rivals-watch-grid ${rivals.length === 1 ? 'single-col' : ''}">
+        ${cardsHtml}
+      </div>
+    </div>
+  `;
+}
+
+/**
  * Render the full-fidelity Featured Matchday Preview Hero Card for the next upcoming match.
- * Includes: Score Center, Tactical Narrative, Stat Comparison & Form,
- * and Single-Match Outcome Probability Distribution.
+ * Includes: Score Center, Factual Match Preview, Win/Draw/Loss Scenarios, Rivals Above Watch,
+ * Stat Comparison & Form, and Single-Match Outcome Probability Distribution.
  */
 export function renderFeaturedMatchPreviewHtml(f, hero, lang) {
   const isEn = lang === 'en';
@@ -1349,6 +1842,20 @@ export function renderFeaturedMatchPreviewHtml(f, hero, lang) {
   const psgcFormHtml = renderFormBadges(psgcStats ? psgcStats.form : []);
   const oppFormHtml = renderFormBadges(oppStats ? oppStats.form : []);
 
+  const renderDualMetricBar = (valA, valB) => {
+    const a = Math.max(0, Number(valA) || 0);
+    const b = Math.max(0, Number(valB) || 0);
+    const total = a + b;
+    const pctA = total > 0 ? Math.round((a / total) * 100) : 50;
+    const pctB = 100 - pctA;
+    return `
+      <div class="psgc-dual-bar-track">
+        <div class="psgc-dual-bar-psgc" style="width: ${pctA}%"></div>
+        <div class="psgc-dual-bar-opp" style="width: ${pctB}%"></div>
+      </div>
+    `;
+  };
+
   // H2H Data
   const h2hData = buildH2hContentHtml(f.h2h, lang);
   const probs = f.matchProbabilities || computeSingleMatchProbabilities(homeRank, awayRank, isHome);
@@ -1405,10 +1912,12 @@ export function renderFeaturedMatchPreviewHtml(f, hero, lang) {
 
       <!-- Tactical Analytics Wrapper -->
       <div class="psgc-match-tactical-footer psgc-feat-content-wrapper">
-        <!-- Blok 1: Narasi Taktis & Gambaran Laga -->
+        <!-- Blok 1: Gambaran Pertandingan, Skenario Hasil & Pantauan Pesaing -->
         <div class="psgc-feat-block psgc-feat-tactical">
           <div class="psgc-feat-block-title">${t('psgc_feat_tactical_heading', {}, lang)}</div>
           <p class="psgc-feat-narrative-text">${narrative}</p>
+          ${renderOutcomeScenariosHtml(f.tacticalPreview && f.tacticalPreview.outcomeScenarios, lang)}
+          ${renderRivalsOutlookHtml(f.tacticalPreview && f.tacticalPreview.rivalsOutlook, f.pekan, hero.currentRank, lang)}
         </div>
 
         <!-- Blok 2: Komparasi Statistik & Form 5 Laga -->
@@ -1434,23 +1943,32 @@ export function renderFeaturedMatchPreviewHtml(f, hero, lang) {
             <div class="psgc-stat-comp-card">
               <div class="psgc-stat-comp-header">${t('psgc_feat_season_stats', {}, lang)}</div>
               <div class="psgc-stat-comp-body psgc-stat-metrics-body">
-                <div class="psgc-metric-comp-row">
-                  <span class="psgc-metric-comp-label">${t('psgc_feat_stat_gf', {}, lang)}</span>
-                  <span class="psgc-metric-comp-vals">
-                    <strong>${psgcStats ? psgcStats.avgGf : '-'}</strong> vs <strong>${oppStats ? oppStats.avgGf : '-'}</strong>
-                  </span>
+                <div class="psgc-metric-comp-item">
+                  <div class="psgc-metric-comp-row">
+                    <span class="psgc-metric-comp-label">${t('psgc_feat_stat_gf', {}, lang)}</span>
+                    <span class="psgc-metric-comp-vals">
+                      <strong>${psgcStats ? psgcStats.avgGf : '-'}</strong> vs <strong>${oppStats ? oppStats.avgGf : '-'}</strong>
+                    </span>
+                  </div>
+                  ${renderDualMetricBar(psgcStats ? psgcStats.avgGf : 0, oppStats ? oppStats.avgGf : 0)}
                 </div>
-                <div class="psgc-metric-comp-row">
-                  <span class="psgc-metric-comp-label">${t('psgc_feat_stat_ga', {}, lang)}</span>
-                  <span class="psgc-metric-comp-vals">
-                    <strong>${psgcStats ? psgcStats.avgGa : '-'}</strong> vs <strong>${oppStats ? oppStats.avgGa : '-'}</strong>
-                  </span>
+                <div class="psgc-metric-comp-item">
+                  <div class="psgc-metric-comp-row">
+                    <span class="psgc-metric-comp-label">${t('psgc_feat_stat_ga', {}, lang)}</span>
+                    <span class="psgc-metric-comp-vals">
+                      <strong>${psgcStats ? psgcStats.avgGa : '-'}</strong> vs <strong>${oppStats ? oppStats.avgGa : '-'}</strong>
+                    </span>
+                  </div>
+                  ${renderDualMetricBar(psgcStats ? psgcStats.avgGa : 0, oppStats ? oppStats.avgGa : 0)}
                 </div>
-                <div class="psgc-metric-comp-row">
-                  <span class="psgc-metric-comp-label">${t('psgc_feat_stat_ppg', {}, lang)}</span>
-                  <span class="psgc-metric-comp-vals">
-                    <strong>${psgcStats ? psgcStats.ppg : '-'}</strong> vs <strong>${oppStats ? oppStats.ppg : '-'}</strong>
-                  </span>
+                <div class="psgc-metric-comp-item">
+                  <div class="psgc-metric-comp-row">
+                    <span class="psgc-metric-comp-label">${t('psgc_feat_stat_ppg', {}, lang)}</span>
+                    <span class="psgc-metric-comp-vals">
+                      <strong>${psgcStats ? psgcStats.ppg : '-'}</strong> vs <strong>${oppStats ? oppStats.ppg : '-'}</strong>
+                    </span>
+                  </div>
+                  ${renderDualMetricBar(psgcStats ? psgcStats.ppg : 0, oppStats ? oppStats.ppg : 0)}
                 </div>
               </div>
             </div>
@@ -1597,6 +2115,9 @@ export function renderPsgcOddsPanel() {
             <span class="psgc-prob-label">${t('psgc_prob_promotion', {}, lang)}</span>
           </div>
           <div class="psgc-prob-val">${probabilities.promotion}%</div>
+          <div class="psgc-flat-bar-track">
+            <div class="psgc-flat-bar-fill" style="width: ${Math.min(100, Math.max(0, probabilities.promotion))}%"></div>
+          </div>
           <div class="psgc-prob-desc">${t('psgc_prob_promotion_desc', {}, lang)}</div>
         </div>
         <div class="psgc-prob-card">
@@ -1604,6 +2125,9 @@ export function renderPsgcOddsPanel() {
             <span class="psgc-prob-label">${t('psgc_prob_survival', {}, lang)}</span>
           </div>
           <div class="psgc-prob-val">${probabilities.survival}%</div>
+          <div class="psgc-flat-bar-track">
+            <div class="psgc-flat-bar-fill" style="width: ${Math.min(100, Math.max(0, probabilities.survival))}%"></div>
+          </div>
           <div class="psgc-prob-desc">${t('psgc_prob_survival_desc', {}, lang)}</div>
         </div>
         <div class="psgc-prob-card">
@@ -1611,6 +2135,9 @@ export function renderPsgcOddsPanel() {
             <span class="psgc-prob-label">${t('psgc_prob_playoff', {}, lang)}</span>
           </div>
           <div class="psgc-prob-val">${probabilities.playoff}%</div>
+          <div class="psgc-flat-bar-track">
+            <div class="psgc-flat-bar-fill muted" style="width: ${Math.min(100, Math.max(0, probabilities.playoff))}%"></div>
+          </div>
           <div class="psgc-prob-desc">${t('psgc_prob_playoff_desc', {}, lang)}</div>
         </div>
         <div class="psgc-prob-card">
@@ -1618,6 +2145,9 @@ export function renderPsgcOddsPanel() {
             <span class="psgc-prob-label">${t('psgc_prob_relegation', {}, lang)}</span>
           </div>
           <div class="psgc-prob-val">${probabilities.directRelegation}%</div>
+          <div class="psgc-flat-bar-track">
+            <div class="psgc-flat-bar-fill muted" style="width: ${Math.min(100, Math.max(0, probabilities.directRelegation))}%"></div>
+          </div>
           <div class="psgc-prob-desc">${t('psgc_prob_relegation_desc', {}, lang)}</div>
         </div>
       </div>
@@ -1625,6 +2155,11 @@ export function renderPsgcOddsPanel() {
   `;
 
   // Section 3 HTML: Win Requirements Roadmap
+  const calcRoadmapPct = (curr, target) => Math.min(100, Math.max(0, Math.round((Math.max(0, curr) / Math.max(1, target)) * 100)));
+  const pctDirectSafety = calcRoadmapPct(hero.currentPoints, magicNumbers.directSafety.targetPoints);
+  const pctFullSafety = calcRoadmapPct(hero.currentPoints, magicNumbers.fullSafety.targetPoints);
+  const pctPromo = calcRoadmapPct(hero.currentPoints, magicNumbers.promotion.targetPoints);
+
   const section3Html = `
     <div class="psgc-card">
       <div class="psgc-card-header">
@@ -1637,6 +2172,12 @@ export function renderPsgcOddsPanel() {
           <div class="psgc-roadmap-info">
             <div class="psgc-roadmap-target">${t('psgc_target_direct_safety', {}, lang)}</div>
             <div class="psgc-roadmap-req">${t('psgc_pts_needed', { pts: magicNumbers.directSafety.ptsNeeded, wins: magicNumbers.directSafety.winsNeeded }, lang)}</div>
+            <div class="psgc-roadmap-bar-row">
+              <div class="psgc-flat-bar-track">
+                <div class="psgc-flat-bar-fill" style="width: ${pctDirectSafety}%"></div>
+              </div>
+              <span class="psgc-roadmap-bar-meta">${hero.currentPoints}/${magicNumbers.directSafety.targetPoints} (${pctDirectSafety}%)</span>
+            </div>
             <div class="psgc-roadmap-sub">${isEn ? `Current cushion: ${magicNumbers.directSafety.cushion >= 0 ? '+' : ''}${magicNumbers.directSafety.cushion} pts vs ${magicNumbers.directSafety.p10Club} (Target: ${magicNumbers.directSafety.targetPoints} pts)` : `Bantalan aman saat ini: ${magicNumbers.directSafety.cushion >= 0 ? '+' : ''}${magicNumbers.directSafety.cushion} poin atas ${magicNumbers.directSafety.p10Club} (Target pasti: ${magicNumbers.directSafety.targetPoints} poin)`}</div>
           </div>
           <div class="psgc-roadmap-status">
@@ -1649,6 +2190,12 @@ export function renderPsgcOddsPanel() {
           <div class="psgc-roadmap-info">
             <div class="psgc-roadmap-target">${t('psgc_target_full_safety', {}, lang)}</div>
             <div class="psgc-roadmap-req">${t('psgc_pts_needed', { pts: magicNumbers.fullSafety.ptsNeeded, wins: magicNumbers.fullSafety.winsNeeded }, lang)}</div>
+            <div class="psgc-roadmap-bar-row">
+              <div class="psgc-flat-bar-track">
+                <div class="psgc-flat-bar-fill" style="width: ${pctFullSafety}%"></div>
+              </div>
+              <span class="psgc-roadmap-bar-meta">${hero.currentPoints}/${magicNumbers.fullSafety.targetPoints} (${pctFullSafety}%)</span>
+            </div>
             <div class="psgc-roadmap-sub">${isEn ? `Benchmark target: ${magicNumbers.fullSafety.targetPoints} pts (Projected P8 ~24-28 pts)` : `Target patokan: ${magicNumbers.fullSafety.targetPoints} poin (Proyeksi P8 ~24-28 poin)`}</div>
           </div>
           <div class="psgc-roadmap-status">
@@ -1661,6 +2208,12 @@ export function renderPsgcOddsPanel() {
           <div class="psgc-roadmap-info">
             <div class="psgc-roadmap-target">${t('psgc_target_promotion', {}, lang)}</div>
             <div class="psgc-roadmap-req">${t('psgc_pts_needed', { pts: magicNumbers.promotion.ptsNeeded, wins: magicNumbers.promotion.winsNeeded }, lang)}</div>
+            <div class="psgc-roadmap-bar-row">
+              <div class="psgc-flat-bar-track">
+                <div class="psgc-flat-bar-fill muted" style="width: ${pctPromo}%"></div>
+              </div>
+              <span class="psgc-roadmap-bar-meta">${hero.currentPoints}/${magicNumbers.promotion.targetPoints} (${pctPromo}%)</span>
+            </div>
             <div class="psgc-roadmap-sub">${isEn ? `Benchmark target: ${magicNumbers.promotion.targetPoints} pts (Max achievable: ${hero.maxPossiblePoints} pts)` : `Target patokan: ${magicNumbers.promotion.targetPoints} poin (Maksimal poin: ${hero.maxPossiblePoints} poin)`}</div>
           </div>
           <div class="psgc-roadmap-status">
@@ -1685,7 +2238,19 @@ export function renderPsgcOddsPanel() {
     const subsequentFixtures = fixtures.slice(1);
 
     const featuredCardHtml = renderFeaturedMatchPreviewHtml(featuredFixture, hero, lang);
-    const subsequentCardsHtml = subsequentFixtures.map((f) => renderCompactFixtureCard(f, hero, lang)).join('');
+    const mobilePreviewLimit = 3;
+    const extraFixturesCount = Math.max(0, subsequentFixtures.length - mobilePreviewLimit);
+    const subsequentCardsHtml = subsequentFixtures
+      .map((f, idx) => renderCompactFixtureCard(f, hero, lang, idx >= mobilePreviewLimit ? 'psgc-mobile-extra-card' : ''))
+      .join('');
+
+    const toggleFixturesBtnHtml = extraFixturesCount > 0
+      ? `
+        <button type="button" id="btn-psgc-toggle-fixtures" class="psgc-mobile-fixtures-toggle-btn" aria-expanded="false" data-extra-count="${extraFixturesCount}">
+          ${t('psgc_show_all_fixtures', { count: extraFixturesCount }, lang)}
+        </button>
+      `
+      : '';
 
     const subsequentSectionHtml = subsequentFixtures.length > 0
       ? `
@@ -1696,6 +2261,7 @@ export function renderPsgcOddsPanel() {
           <div class="psgc-fixtures-stream psgc-compact-stream">
             ${subsequentCardsHtml}
           </div>
+          ${toggleFixturesBtnHtml}
         </div>
       `
       : '';
@@ -1726,6 +2292,20 @@ export function renderPsgcOddsPanel() {
       ${section4Html}
     </div>
   `;
+
+  // Interactive mobile Show All / Show Less toggle for remaining fixtures
+  const toggleFixturesBtn = container.querySelector('#btn-psgc-toggle-fixtures');
+  const compactStream = container.querySelector('.psgc-compact-stream');
+  if (toggleFixturesBtn && compactStream) {
+    toggleFixturesBtn.addEventListener('click', () => {
+      const expanded = compactStream.classList.toggle('is-expanded');
+      toggleFixturesBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      const count = Number(toggleFixturesBtn.getAttribute('data-extra-count') || 0);
+      toggleFixturesBtn.textContent = expanded
+        ? t('psgc_show_less_fixtures', {}, lang)
+        : t('psgc_show_all_fixtures', { count }, lang);
+    });
+  }
 }
 
 // Make accessible to other modules and global scripts
@@ -1735,6 +2315,7 @@ if (typeof window !== 'undefined') {
   window.renderFeaturedMatchPreviewHtml = renderFeaturedMatchPreviewHtml;
   window.renderCompactFixtureCard = renderCompactFixtureCard;
   window.computeSingleMatchProbabilities = computeSingleMatchProbabilities;
-  window.getTacticalPreview = getTacticalPreview;
-  window.PSGC_TACTICAL_PREVIEWS = PSGC_TACTICAL_PREVIEWS;
+  window.generateDynamicTacticalNarrative = generateDynamicTacticalNarrative;
+  window.buildMatchOutcomeScenarios = buildMatchOutcomeScenarios;
+  window.computeRivalsAboveOutlook = computeRivalsAboveOutlook;
 }

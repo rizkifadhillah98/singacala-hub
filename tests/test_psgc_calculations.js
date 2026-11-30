@@ -25,8 +25,7 @@ async function runTests() {
     calculatePsgcOdds,
     renderFeaturedMatchPreviewHtml,
     renderCompactFixtureCard,
-    PSGC_TACTICAL_PREVIEWS,
-    getTacticalPreview
+    generateDynamicTacticalNarrative
   } = await import('../public/js/modules/psgc-odds.js');
 
   // --------------------------------------------------------------------------
@@ -209,12 +208,51 @@ async function runTests() {
   assert.ok(firstFixture, 'Must have at least one remaining fixture for preview');
   assert.strictEqual(firstFixture.pekan, 10, 'First remaining fixture must be Pekan 10');
 
-  // Verify tactical preview metadata exists
+  // Verify dynamic data-driven tactical preview metadata exists
+  assert.strictEqual(typeof generateDynamicTacticalNarrative, 'function', 'generateDynamicTacticalNarrative must be exported');
   assert.ok(firstFixture.tacticalPreview, 'First fixture must have tacticalPreview metadata');
-  assert.ok(firstFixture.tacticalPreview.tacticalNarrative.id.length > 50, 'Must have detailed tactical narrative (ID)');
-  assert.ok(firstFixture.tacticalPreview.tacticalNarrative.en.length > 50, 'Must have detailed tactical narrative (EN)');
-  assert.strictEqual(firstFixture.tacticalPreview.psgcKeyPlayer.name, 'Ilham Zusril', 'Pekan 10 PSGC key player must be Ilham Zusril');
-  assert.strictEqual(firstFixture.tacticalPreview.oppKeyPlayer.name, 'Shodai Nishikawa', 'Pekan 10 opponent key player must be Shodai Nishikawa');
+  assert.strictEqual(firstFixture.tacticalPreview.isDynamic, true, 'Tactical preview must be dynamically generated');
+  assert.ok(firstFixture.tacticalPreview.tacticalNarrative.id.length > 80, 'Must have detailed dynamic tactical narrative (ID)');
+  assert.ok(firstFixture.tacticalPreview.tacticalNarrative.en.length > 80, 'Must have detailed dynamic tactical narrative (EN)');
+  assert.ok(firstFixture.tacticalPreview.tacticalNarrative.id.includes('Stadion Galuh Ciamis'), 'Baseline MW10 ID narrative must reference live venue');
+  assert.ok(firstFixture.tacticalPreview.tacticalNarrative.id.includes('7 poin'), 'Baseline MW10 ID narrative must reflect live PSGC points');
+  assert.ok(firstFixture.tacticalPreview.tacticalNarrative.id.includes('Pekan 4'), 'Baseline MW10 ID narrative must reflect actual H2H matchweek');
+  assert.ok(firstFixture.tacticalPreview.tacticalNarrative.en.includes('Galuh Ciamis Stadium'), 'Baseline MW10 EN narrative must reference live venue');
+  assert.ok(firstFixture.tacticalPreview.tacticalNarrative.en.includes('Matchweek 4'), 'Baseline MW10 EN narrative must reflect actual H2H matchweek');
+
+  // Verify dynamic narrative adapts when standings/week advance (Pekan 10 FT -> Pekan 11 live)
+  const nextWeekFixture = updatedOdds.fixtures[0]; // Pekan 11 vs PSIS Semarang after simulated MW10 win (P7, 10 pts)
+  assert.strictEqual(nextWeekFixture.pekan, 11, 'Updated first remaining fixture must be Pekan 11');
+  assert.ok(nextWeekFixture.tacticalPreview.tacticalNarrative.id.includes('Stadion Jatidiri'), 'MW11 ID narrative must reference Jatidiri venue');
+  assert.ok(nextWeekFixture.tacticalPreview.tacticalNarrative.id.includes('10 poin'), 'MW11 ID narrative must dynamically reflect updated 10 pts');
+  assert.ok(nextWeekFixture.tacticalPreview.tacticalNarrative.id.includes('P7'), 'MW11 ID narrative must dynamically reflect updated P7 rank');
+  assert.ok(nextWeekFixture.tacticalPreview.tacticalNarrative.id.includes('0-0'), 'MW11 ID narrative must reference Pekan 6 0-0 H2H result');
+  assert.strictEqual(nextWeekFixture.tacticalPreview.tacticalNarrative.id.includes('Fernandinho'), false, 'Dynamic narrative must NOT hardcode player names');
+
+  // Verify non-tactical narrative (no coaching jargon)
+  const forbiddenTacticalPhrases = ['serangan balik', 'kedisiplinan bertahan', 'low-block', 'penguasaan bola', 'kerapatan antarlini', 'counter-attacking'];
+  forbiddenTacticalPhrases.forEach((phrase) => {
+    assert.strictEqual(firstFixture.tacticalPreview.tacticalNarrative.id.toLowerCase().includes(phrase), false, `Must not include tactical jargon "${phrase}" in ID narrative`);
+    assert.strictEqual(nextWeekFixture.tacticalPreview.tacticalNarrative.id.toLowerCase().includes(phrase), false, `Must not include tactical jargon "${phrase}" in MW11 ID narrative`);
+  });
+
+  // Verify Win / Draw / Loss outcome scenarios
+  const scenarios = firstFixture.tacticalPreview.outcomeScenarios;
+  assert.ok(scenarios && scenarios.win && scenarios.draw && scenarios.loss, 'Must include Win/Draw/Loss outcomeScenarios');
+  assert.strictEqual(scenarios.win.pts, 10, 'Baseline Win scenario must project 10 pts (7+3)');
+  assert.strictEqual(scenarios.draw.pts, 8, 'Baseline Draw scenario must project 8 pts (7+1)');
+  assert.strictEqual(scenarios.loss.pts, 7, 'Baseline Loss scenario must project 7 pts (7+0)');
+  assert.ok(scenarios.win.id.length > 20 && scenarios.draw.id.length > 20 && scenarios.loss.id.length > 20, 'All 3 ID scenario descriptions must be populated');
+  assert.ok(scenarios.win.en.length > 20 && scenarios.draw.en.length > 20 && scenarios.loss.en.length > 20, 'All 3 EN scenario descriptions must be populated');
+
+  // Verify Rivals Above PSGC Outlook on the same matchweek
+  const rivals = firstFixture.tacticalPreview.rivalsOutlook;
+  assert.ok(Array.isArray(rivals) && rivals.length >= 1, 'Must include at least 1 rival above PSGC outlook');
+  const p8Rival = rivals[0];
+  assert.strictEqual(p8Rival.rivalPos, 8, 'Closest rival above P9 PSGC must be P8');
+  assert.ok(p8Rival.probs, 'Upcoming rival match must have Poisson probabilities');
+  const rivalProbSum = +(p8Rival.probs.win + p8Rival.probs.draw + p8Rival.probs.loss).toFixed(1);
+  assert.strictEqual(rivalProbSum, 100.0, `Rival probability sum must be 100.0%, got ${rivalProbSum}%`);
 
   // Verify single-match Poisson probability estimation
   assert.ok(firstFixture.matchProbabilities, 'First fixture must have matchProbabilities');
@@ -229,15 +267,12 @@ async function runTests() {
   assert.ok(firstFixture.teamStats.psgc && firstFixture.teamStats.opp, 'Must have stats for both PSGC and opponent');
   assert.strictEqual(firstFixture.teamStats.psgc.main, 9, 'PSGC baseline matches played must be 9');
 
-  // Verify all 9 Putaran 2 opponents have curated tactical previews
-  for (let pekan = 10; pekan <= 18; pekan++) {
-    const preview = PSGC_TACTICAL_PREVIEWS[pekan];
-    assert.ok(preview, `Must have curated tactical preview for Pekan ${pekan}`);
-    assert.ok(preview.tacticalNarrative.id, `Pekan ${pekan} must have ID narrative`);
-    assert.ok(preview.tacticalNarrative.en, `Pekan ${pekan} must have EN narrative`);
-    assert.ok(preview.psgcKeyPlayer.name, `Pekan ${pekan} must have PSGC key player`);
-    assert.ok(preview.oppKeyPlayer.name, `Pekan ${pekan} must have opponent key player`);
-  }
+  // Verify all 9 remaining Putaran 2 fixtures have dynamic bilingual tactical previews
+  odds.fixtures.forEach((fix) => {
+    assert.ok(fix.tacticalPreview && fix.tacticalPreview.isDynamic, `Pekan ${fix.pekan} must have dynamic tactical preview`);
+    assert.ok(fix.tacticalPreview.tacticalNarrative.id.length > 80, `Pekan ${fix.pekan} must have ID narrative`);
+    assert.ok(fix.tacticalPreview.tacticalNarrative.en.length > 80, `Pekan ${fix.pekan} must have EN narrative`);
+  });
 
   // Verify Featured Matchday HTML generator
   const featuredHtmlId = renderFeaturedMatchPreviewHtml(firstFixture, odds.hero, 'id');

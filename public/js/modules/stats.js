@@ -5,7 +5,8 @@
 import { state } from './state.js';
 import { matchClubs } from './utils.js';
 import { navigateTo } from './router.js';
-import { getLanguage, t } from './i18n.js';
+import { openMatchDetail } from './fixtures.js';
+import { getLanguage, t, formatMatchDate } from './i18n.js';
 
 // Calculate Clean Sheets for a given list of clubs from match fixtures
 export function calculateCleanSheetsMap(clubs, fixtures) {
@@ -282,6 +283,11 @@ export function renderStatsOverview() {
   const subtitle = document.getElementById('stats-subtitle');
   if (subtitle) {
     subtitle.textContent = t('stats_subtitle', {}, lang);
+  }
+
+  const compareBtnLabel = document.getElementById('btn-open-compare-clubs-label');
+  if (compareBtnLabel) {
+    compareBtnLabel.textContent = t('compare_btn_open', {}, lang);
   }
 
   // Update Category pills text
@@ -565,6 +571,15 @@ export function renderStatsDetailView() {
     return;
   }
 
+  // Compute proportional bar scale across full stat items
+  const extractNumericVal = (it) => {
+    const raw = parseFloat(String(it.value ?? '').replace(/[^0-9.-]/g, ''));
+    return isNaN(raw) ? 0 : raw;
+  };
+  const allVals = currentStat.items.map(extractNumericVal);
+  const minVal = Math.min(...allVals, 0);
+  const maxVal = Math.max(...allVals.map((v) => v - minVal), 1);
+
   tbody.innerHTML = items
     .map((team) => {
       let badgeHtml = '';
@@ -587,6 +602,9 @@ export function renderStatsDetailView() {
       }
 
       const isPsgc = team.klub && team.klub.toLowerCase().includes('psgc');
+      const shiftedVal = Math.max(0, extractNumericVal(team) - minVal);
+      const barPct = Math.min(100, Math.max(4, Math.round((shiftedVal / maxVal) * 100)));
+      const barFillClass = isPsgc || team.rank === 1 ? 'primary' : 'secondary';
 
       return `
         <tr class="${isPsgc ? 'psgc-row' : ''}">
@@ -600,11 +618,432 @@ export function renderStatsDetailView() {
             </div>
           </td>
           <td class="col-stat-detail">
-            <span class="stat-val-detail">${team.detailValue || team.value}</span>
+            <div class="stat-detail-cell-wrap">
+              <span class="stat-val-detail">${team.detailValue || team.value}</span>
+              <div class="stat-detail-bar-track">
+                <div class="stat-detail-bar-fill ${barFillClass}" style="width: ${barPct}%"></div>
+              </div>
+            </div>
           </td>
         </tr>
       `;
     })
     .join('');
+}
+
+// ==========================================================================
+// COMPARE CLUBS (HEAD-TO-HEAD) MODAL / BOTTOM SHEET
+// ==========================================================================
+
+function getDefaultComparePair() {
+  const clubs = (state.standingsData && state.standingsData.klasemen) || [];
+  if (clubs.length < 2) return [clubs[0]?.klub || '', clubs[0]?.klub || ''];
+
+  const psgc = clubs.find((c) => c.klub && c.klub.toLowerCase().includes('psgc'));
+  const leftClub = psgc ? psgc.klub : clubs[0].klub;
+
+  // Try to find PSGC's next upcoming opponent
+  if (psgc && Array.isArray(state.fixturesData)) {
+    const sortedWeeks = [...state.fixturesData].sort((a, b) => a.pekan - b.pekan);
+    for (const w of sortedWeeks) {
+      const nextMatch = (w.pertandingan || []).find(
+        (m) =>
+          m.status !== 'FT' &&
+          (matchClubs(m.timHome, psgc.klub) || matchClubs(m.timAway, psgc.klub))
+      );
+      if (nextMatch) {
+        const oppRaw = matchClubs(nextMatch.timHome, psgc.klub)
+          ? nextMatch.timAway
+          : nextMatch.timHome;
+        const matchedClub = clubs.find((c) => matchClubs(c.klub, oppRaw));
+        if (matchedClub && matchedClub.klub !== leftClub) {
+          return [leftClub, matchedClub.klub];
+        }
+      }
+    }
+  }
+
+  // Fallback: top-ranked club that isn't leftClub
+  const fallbackRight = clubs.find((c) => c.klub !== leftClub) || clubs[1];
+  return [leftClub, fallbackRight.klub];
+}
+
+function buildClubCompareProfile(team, csMap, homeMap, awayMap) {
+  const played = Number(team.main) || 0;
+  const ppg = played > 0 ? team.poin / played : 0;
+  const winRate = played > 0 ? (team.menang / played) * 100 : 0;
+  const gpg = played > 0 ? team.gf / played : 0;
+  const gapg = played > 0 ? team.ga / played : 0;
+  const cs = csMap[team.klub] || 0;
+  const gd = Number(team.gd) || 0;
+  const hRec = homeMap[team.klub] || { p: 0, w: 0, d: 0, l: 0, pts: 0 };
+  const aRec = awayMap[team.klub] || { p: 0, w: 0, d: 0, l: 0, pts: 0 };
+  const form = ((state.teamsFormMap && state.teamsFormMap[team.klub]) || []).slice(-5);
+
+  return {
+    team,
+    ppg,
+    winRate,
+    gpg,
+    gapg,
+    cs,
+    gd,
+    hRec,
+    aRec,
+    form,
+  };
+}
+
+function renderCompareClubsContent(leftClubName, rightClubName) {
+  const bodyEl = document.getElementById('compare-clubs-body');
+  if (!bodyEl || !state.standingsData || !state.standingsData.klasemen) return;
+
+  const lang = getLanguage();
+  const isEn = lang === 'en';
+  const clubs = state.standingsData.klasemen;
+
+  const leftTeam = clubs.find((c) => matchClubs(c.klub, leftClubName));
+  const rightTeam = clubs.find((c) => matchClubs(c.klub, rightClubName));
+
+  if (!leftTeam || !rightTeam || leftTeam.klub === rightTeam.klub) {
+    bodyEl.innerHTML = `<div class="compare-empty-notice">${t('compare_same_club_notice', {}, lang)}</div>`;
+    return;
+  }
+
+  const csMap = calculateCleanSheetsMap(clubs, state.fixturesData);
+  const { homeMap, awayMap } = calculateHomeAwayMap(clubs, state.fixturesData);
+
+  const left = buildClubCompareProfile(leftTeam, csMap, homeMap, awayMap);
+  const right = buildClubCompareProfile(rightTeam, csMap, homeMap, awayMap);
+
+  const formatRecSub = (r) =>
+    isEn ? `(${r.w}W-${r.d}D-${r.l}L)` : `(${r.w}M-${r.d}S-${r.l}K)`;
+
+  const metrics = [
+    {
+      label: t('compare_metric_ppg', {}, lang),
+      lVal: left.ppg,
+      rVal: right.ppg,
+      lText: left.ppg.toFixed(2),
+      rText: right.ppg.toFixed(2),
+      lowerIsBetter: false,
+    },
+    {
+      label: t('compare_metric_winrate', {}, lang),
+      lVal: left.winRate,
+      rVal: right.winRate,
+      lText: `${left.winRate.toFixed(1)}%`,
+      rText: `${right.winRate.toFixed(1)}%`,
+      lowerIsBetter: false,
+    },
+    {
+      label: t('compare_metric_gpg', {}, lang),
+      lVal: left.gpg,
+      rVal: right.gpg,
+      lText: left.gpg.toFixed(2),
+      rText: right.gpg.toFixed(2),
+      lowerIsBetter: false,
+    },
+    {
+      label: t('compare_metric_gapg', {}, lang),
+      lVal: left.gapg,
+      rVal: right.gapg,
+      lText: left.gapg.toFixed(2),
+      rText: right.gapg.toFixed(2),
+      lowerIsBetter: true,
+    },
+    {
+      label: t('compare_metric_cs', {}, lang),
+      lVal: left.cs,
+      rVal: right.cs,
+      lText: `${left.cs}`,
+      rText: `${right.cs}`,
+      lowerIsBetter: false,
+    },
+    {
+      label: t('compare_metric_gd', {}, lang),
+      lVal: left.gd,
+      rVal: right.gd,
+      lText: left.gd > 0 ? `+${left.gd}` : `${left.gd}`,
+      rText: right.gd > 0 ? `+${right.gd}` : `${right.gd}`,
+      lowerIsBetter: false,
+      allowNegative: true,
+    },
+    {
+      label: t('compare_metric_home', {}, lang),
+      lVal: left.hRec.pts,
+      rVal: right.hRec.pts,
+      lText: `${left.hRec.pts} <small>${formatRecSub(left.hRec)}</small>`,
+      rText: `${right.hRec.pts} <small>${formatRecSub(right.hRec)}</small>`,
+      lowerIsBetter: false,
+    },
+    {
+      label: t('compare_metric_away', {}, lang),
+      lVal: left.aRec.pts,
+      rVal: right.aRec.pts,
+      lText: `${left.aRec.pts} <small>${formatRecSub(left.aRec)}</small>`,
+      rText: `${right.aRec.pts} <small>${formatRecSub(right.aRec)}</small>`,
+      lowerIsBetter: false,
+    },
+  ];
+
+  const metricsHtml = metrics
+    .map((m) => {
+      const lWins = m.lowerIsBetter ? m.lVal < m.rVal : m.lVal > m.rVal;
+      const rWins = m.lowerIsBetter ? m.rVal < m.lVal : m.rVal > m.lVal;
+
+      let lPct = 50;
+      let rPct = 50;
+      if (m.allowNegative) {
+        const minVal = Math.min(0, m.lVal, m.rVal);
+        const shiftL = m.lVal - minVal + 2;
+        const shiftR = m.rVal - minVal + 2;
+        const maxShift = Math.max(shiftL, shiftR, 1);
+        lPct = Math.round((shiftL / maxShift) * 100);
+        rPct = Math.round((shiftR / maxShift) * 100);
+      } else {
+        const maxVal = Math.max(m.lVal, m.rVal, 0.01);
+        lPct = m.lVal === 0 && m.rVal === 0 ? 12 : Math.max(8, Math.round((m.lVal / maxVal) * 100));
+        rPct = m.lVal === 0 && m.rVal === 0 ? 12 : Math.max(8, Math.round((m.rVal / maxVal) * 100));
+      }
+
+      return `
+        <div class="compare-metric-row">
+          <div class="compare-metric-values">
+            <span class="compare-val left ${lWins ? 'winner' : ''}">${m.lText}</span>
+            <span class="compare-metric-label">${m.label}</span>
+            <span class="compare-val right ${rWins ? 'winner' : ''}">${m.rText}</span>
+          </div>
+          <div class="compare-bars-pair">
+            <div class="compare-bar-track left">
+              <div class="compare-bar-fill left ${lWins ? 'winner' : ''}" style="width: ${lPct}%"></div>
+            </div>
+            <div class="compare-bar-track right">
+              <div class="compare-bar-fill right ${rWins ? 'winner' : ''}" style="width: ${rPct}%"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+
+  const renderFormPills = (formArr) => {
+    if (!formArr || formArr.length === 0) {
+      return `<span class="compare-form-empty">-</span>`;
+    }
+    return formArr
+      .map(
+        (f, i) => `
+        <span class="form-circle ${f.result.toLowerCase()} ${i === formArr.length - 1 ? 'latest' : ''}"
+              title="${isEn ? `MW ${f.pekan}` : `Pekan ${f.pekan}`}: vs ${f.opponent} (${f.score})">
+          ${f.result}
+        </span>
+      `
+      )
+      .join('');
+  };
+
+  // Head-to-Head fixtures between the two clubs this season
+  const h2hMatches = [];
+  if (Array.isArray(state.fixturesData)) {
+    const sortedWeeks = [...state.fixturesData].sort((a, b) => a.pekan - b.pekan);
+    sortedWeeks.forEach((w) => {
+      (w.pertandingan || []).forEach((m) => {
+        const isPair =
+          (matchClubs(m.timHome, leftTeam.klub) && matchClubs(m.timAway, rightTeam.klub)) ||
+          (matchClubs(m.timHome, rightTeam.klub) && matchClubs(m.timAway, leftTeam.klub));
+        if (isPair) {
+          h2hMatches.push({ ...m, pekan: w.pekan });
+        }
+      });
+    });
+  }
+
+  const h2hHtml =
+    h2hMatches.length > 0
+      ? h2hMatches
+          .map((m, idx) => {
+            const isFT = m.status === 'FT';
+            const weekTag = isEn ? `MW ${m.pekan}` : `Pekan ${m.pekan}`;
+            const statusText = isFT ? t('compare_status_ft', {}, lang) : t('compare_status_upcoming', {}, lang);
+            const dateStr = m.tanggal ? formatMatchDate(m.tanggal, lang) : '';
+            const scoreDisplay = isFT ? `${m.skorHome} - ${m.skorAway}` : 'VS';
+            return `
+              <button type="button" class="compare-h2h-row" data-compare-h2h-idx="${idx}">
+                <div class="compare-h2h-meta">
+                  <span class="compare-h2h-week">${weekTag}</span>
+                  <span class="compare-h2h-status ${isFT ? 'ft' : 'upcoming'}">${statusText}</span>
+                  ${dateStr ? `<span class="compare-h2h-date">${dateStr}</span>` : ''}
+                </div>
+                <div class="compare-h2h-teams">
+                  <span class="compare-h2h-team home">${m.timHome}</span>
+                  <span class="compare-h2h-score ${isFT ? 'ft' : ''}">${scoreDisplay}</span>
+                  <span class="compare-h2h-team away">${m.timAway}</span>
+                </div>
+              </button>
+            `;
+          })
+          .join('')
+      : `<div class="compare-empty-notice compact">${t('compare_h2h_empty', {}, lang)}</div>`;
+
+  bodyEl.innerHTML = `
+    <div class="compare-clubs-banner">
+      <div class="compare-club-card left">
+        <img src="${leftTeam.logo}" alt="${leftTeam.klub}" class="compare-club-logo" onerror="this.style.opacity='0.2'">
+        <div class="compare-club-info">
+          <strong class="compare-club-name">${leftTeam.klub}</strong>
+          <span class="compare-club-sub">${t('compare_rank_pts', { rank: leftTeam.posisi, pts: leftTeam.poin }, lang)}</span>
+        </div>
+      </div>
+      <span class="compare-vs-badge">VS</span>
+      <div class="compare-club-card right">
+        <img src="${rightTeam.logo}" alt="${rightTeam.klub}" class="compare-club-logo" onerror="this.style.opacity='0.2'">
+        <div class="compare-club-info">
+          <strong class="compare-club-name">${rightTeam.klub}</strong>
+          <span class="compare-club-sub">${t('compare_rank_pts', { rank: rightTeam.posisi, pts: rightTeam.poin }, lang)}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="compare-section">
+      <div class="compare-section-head">
+        <h4>${t('compare_section_form', {}, lang)}</h4>
+      </div>
+      <div class="compare-form-row">
+        <div class="compare-form-side left">${renderFormPills(left.form)}</div>
+        <div class="compare-form-side right">${renderFormPills(right.form)}</div>
+      </div>
+    </div>
+
+    <div class="compare-section">
+      <div class="compare-section-head">
+        <h4>${t('compare_section_metrics', {}, lang)}</h4>
+      </div>
+      <div class="compare-metrics-list">
+        ${metricsHtml}
+      </div>
+    </div>
+
+    <div class="compare-section">
+      <div class="compare-section-head">
+        <h4>${t('compare_section_h2h', {}, lang)}</h4>
+        ${h2hMatches.length > 0 ? `<span class="compare-section-hint">${t('compare_h2h_hint', {}, lang)}</span>` : ''}
+      </div>
+      <div class="compare-h2h-list">
+        ${h2hHtml}
+      </div>
+    </div>
+  `;
+
+  bodyEl.querySelectorAll('[data-compare-h2h-idx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.getAttribute('data-compare-h2h-idx'), 10);
+      const match = h2hMatches[idx];
+      if (match) {
+        closeCompareClubsModal();
+        openMatchDetail(match);
+      }
+    });
+  });
+}
+
+export function closeCompareClubsModal() {
+  const backdrop = document.getElementById('compare-clubs-backdrop');
+  if (!backdrop) return;
+  backdrop.classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+export function openCompareClubsModal(leftClub = null, rightClub = null) {
+  const backdrop = document.getElementById('compare-clubs-backdrop');
+  const selectLeft = document.getElementById('compare-club-left');
+  const selectRight = document.getElementById('compare-club-right');
+  const titleEl = document.getElementById('compare-modal-title');
+  const subEl = document.getElementById('compare-modal-subtitle');
+  const closeBtn = document.getElementById('btn-close-compare-clubs');
+  const swapBtn = document.getElementById('btn-compare-swap');
+
+  if (!backdrop || !selectLeft || !selectRight) return;
+  const clubs = (state.standingsData && state.standingsData.klasemen) || [];
+  if (clubs.length < 2) return;
+
+  const lang = getLanguage();
+  if (titleEl) titleEl.textContent = t('compare_modal_title', {}, lang);
+  if (subEl) subEl.textContent = t('compare_modal_subtitle', {}, lang);
+  if (closeBtn) closeBtn.setAttribute('aria-label', t('compare_close_aria', {}, lang));
+  if (swapBtn) {
+    const swapLabel = t('compare_swap_aria', {}, lang);
+    swapBtn.setAttribute('aria-label', swapLabel);
+    swapBtn.setAttribute('title', swapLabel);
+  }
+  selectLeft.setAttribute('aria-label', t('compare_select_left_aria', {}, lang));
+  selectRight.setAttribute('aria-label', t('compare_select_right_aria', {}, lang));
+
+  const [defLeft, defRight] = getDefaultComparePair();
+  const chosenLeft = leftClub || defLeft;
+  const chosenRight = rightClub || defRight;
+
+  const optionsHtml = clubs
+    .map((c) => `<option value="${c.klub.replace(/"/g, '&quot;')}">${c.posisi}. ${c.klub}</option>`)
+    .join('');
+
+  selectLeft.innerHTML = optionsHtml;
+  selectRight.innerHTML = optionsHtml;
+  selectLeft.value = chosenLeft;
+  selectRight.value = chosenRight;
+
+  renderCompareClubsContent(selectLeft.value, selectRight.value);
+
+  backdrop.classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+let compareModalBound = false;
+
+export function setupCompareClubsModal() {
+  if (compareModalBound) return;
+  compareModalBound = true;
+
+  const openBtn = document.getElementById('btn-open-compare-clubs');
+  const backdrop = document.getElementById('compare-clubs-backdrop');
+  const closeBtn = document.getElementById('btn-close-compare-clubs');
+  const selectLeft = document.getElementById('compare-club-left');
+  const selectRight = document.getElementById('compare-club-right');
+  const swapBtn = document.getElementById('btn-compare-swap');
+
+  if (openBtn) {
+    openBtn.addEventListener('click', () => openCompareClubsModal());
+  }
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', closeCompareClubsModal);
+  }
+
+  if (backdrop) {
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeCompareClubsModal();
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && backdrop && backdrop.classList.contains('show')) {
+      closeCompareClubsModal();
+    }
+  });
+
+  if (selectLeft && selectRight) {
+    const onSelectChange = () => renderCompareClubsContent(selectLeft.value, selectRight.value);
+    selectLeft.addEventListener('change', onSelectChange);
+    selectRight.addEventListener('change', onSelectChange);
+  }
+
+  if (swapBtn && selectLeft && selectRight) {
+    swapBtn.addEventListener('click', () => {
+      const tmp = selectLeft.value;
+      selectLeft.value = selectRight.value;
+      selectRight.value = tmp;
+      renderCompareClubsContent(selectLeft.value, selectRight.value);
+    });
+  }
 }
 

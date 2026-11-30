@@ -27,7 +27,7 @@ async function runVisualTests() {
     viewport: { width: 1280, height: 900 },
     locale: 'id-ID',
   });
-  await context.addInitScript(() => localStorage.setItem('pc_disclaimer_accepted', 'true'));
+  await context.addInitScript(() => sessionStorage.setItem('pc_disclaimer_accepted', 'true'));
 
   const page = await context.newPage();
 
@@ -137,9 +137,16 @@ async function runVisualTests() {
     const featBadgeText = await page.$eval('#standings-panel-psgc .psgc-feat-badge', el => el.textContent.trim());
     assert.strictEqual(featBadgeText, 'LAGA BERIKUTNYA', 'Featured badge in ID must be "LAGA BERIKUTNYA"');
 
-    // Block 1: Tactical narrative
+    // Block 1: Factual match overview, Win/Draw/Loss scenarios & Rivals Above Watch
     const tacticalText = await page.$eval('#standings-panel-psgc .psgc-feat-narrative-text', el => el.textContent.trim());
-    assert(tacticalText.length > 50, 'Must render detailed tactical narrative');
+    assert(tacticalText.length > 50, 'Must render factual match overview');
+
+    const scenarioCards = await page.$$('#standings-panel-psgc .psgc-scenarios-grid .psgc-scenario-card');
+    assert.strictEqual(scenarioCards.length, 3, 'Must render 3 outcome scenario cards (Win, Draw, Loss)');
+
+    const rivalWatchCards = await page.$$('#standings-panel-psgc .psgc-rivals-watch-grid .psgc-rival-watch-card');
+    assert.ok(rivalWatchCards.length >= 1, 'Must render at least 1 rival above PSGC watch card');
+    console.log(`✓ Section 4 Scenarios & Rivals Watch verified: 3 outcome cards + ${rivalWatchCards.length} rival watch card(s)`);
 
     // Block 2: Key players (removed per requirement)
     const playerCards = await page.$$('#standings-panel-psgc .psgc-key-players-grid .psgc-player-card');
@@ -160,9 +167,19 @@ async function runVisualTests() {
     assert.strictEqual(formCardHeader, '5 Laga Terakhir', 'Form header in ID must match "5 Laga Terakhir"');
     console.log('✓ Section 4 Form Badges verified: .form-badges-wrap with .form-circle & .form-circle.latest matching standings');
 
-    // Block 4: Match outcome probabilities
+    // Block 4: Match outcome probabilities & Flat Monochrome Visual Bars
     const probSegments = await page.$$('#standings-panel-psgc .psgc-prob-bar-track .psgc-prob-segment');
     assert.strictEqual(probSegments.length, 3, 'Must render 3 segments in probability track bar');
+
+    const flatBarTracks = await page.$$('#standings-panel-psgc .psgc-flat-bar-track');
+    assert.strictEqual(flatBarTracks.length, 7, 'Must render 7 flat monochrome progress bars (4 in Matrix + 3 in Roadmap)');
+
+    const dualBarTracks = await page.$$('#standings-panel-psgc .psgc-dual-bar-track');
+    assert.strictEqual(dualBarTracks.length, 3, 'Must render 3 dual head-to-head comparison bars in Season Stats');
+
+    const rivalMiniBarTracks = await page.$$('#standings-panel-psgc .psgc-rival-mini-bar-track');
+    assert.ok(rivalMiniBarTracks.length >= 1, 'Must render 3-segment mini probability bar inside Rival Watch card(s)');
+    console.log('✓ Flat Monochrome Visual Bars verified: 7 progress bars + 3 dual stat bars + rival mini bars');
 
     // Subsequent fixtures stream
     const compactCards = await page.$$('#standings-panel-psgc .psgc-compact-card');
@@ -299,7 +316,7 @@ async function runVisualTests() {
       viewport: { width: 390, height: 844 },
       locale: 'id-ID',
     });
-    await mobileContext.addInitScript(() => localStorage.setItem('pc_disclaimer_accepted', 'true'));
+    await mobileContext.addInitScript(() => sessionStorage.setItem('pc_disclaimer_accepted', 'true'));
     const mobilePage = await mobileContext.newPage();
     await mobilePage.goto('http://localhost:3000');
     await mobilePage.evaluate(() => localStorage.setItem('pc_lang', 'id'));
@@ -337,7 +354,7 @@ async function runVisualTests() {
     // ------------------------------------------------------------------------
     console.log('\n[Test 8] Testing Admin Dummy Weekly Update (+1 Week) & Reset...');
     const adminContext = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'id-ID' });
-    await adminContext.addInitScript(() => localStorage.setItem('pc_disclaimer_accepted', 'true'));
+    await adminContext.addInitScript(() => sessionStorage.setItem('pc_disclaimer_accepted', 'true'));
     const adminPage = await adminContext.newPage();
     await adminPage.goto('http://localhost:3000/?admin=admin123');
     await adminPage.waitForSelector('#standings-table-body tr');

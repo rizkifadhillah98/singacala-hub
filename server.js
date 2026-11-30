@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const crypto = require('crypto');
+const axios = require('axios');
 const { runAndSaveStandings } = require('./scrapers/scraper-standings');
 const { scrapeAllWeeks } = require('./scrapers/scraper-fixtures');
 
@@ -197,6 +198,61 @@ app.post('/api/refresh-fixtures', requireAdminAuth, async (req, res) => {
     res.status(500).json({ success: false, message: 'Gagal memperbarui jadwal: ' + err.message });
   } finally {
     isScrapingFixtures = false;
+  }
+});
+
+// Endpoint: Same-origin CORS-safe logo proxy for HTML5 Canvas Story Poster
+const ALLOWED_LOGO_HOSTS = new Set(['assets.ileague.id', 'www.ileague.id', 'ileague.id']);
+const logoProxyCache = new Map();
+
+app.get('/api/logo-proxy', async (req, res) => {
+  const rawUrl = req.query.url;
+  if (typeof rawUrl !== 'string' || !rawUrl.trim()) {
+    return res.status(400).send('Missing url parameter');
+  }
+
+  let parsed;
+  try {
+    parsed = new URL(rawUrl);
+  } catch (_) {
+    return res.status(400).send('Invalid URL');
+  }
+
+  if (parsed.protocol !== 'https:' || !ALLOWED_LOGO_HOSTS.has(parsed.hostname)) {
+    return res.status(403).send('Host not allowed');
+  }
+
+  const cached = logoProxyCache.get(parsed.href);
+  if (cached) {
+    res.setHeader('Content-Type', cached.contentType);
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    return res.send(cached.buffer);
+  }
+
+  try {
+    const response = await axios.get(parsed.href, {
+      responseType: 'arraybuffer',
+      timeout: 5000,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (compatible; SingacalaHub/1.0)',
+        Referer: 'https://www.ileague.id/',
+      },
+    });
+    const contentType = response.headers['content-type'] || 'image/png';
+    if (!contentType.startsWith('image/')) {
+      return res.status(415).send('Unsupported media type');
+    }
+    const buffer = Buffer.from(response.data);
+    if (logoProxyCache.size < 100) {
+      logoProxyCache.set(parsed.href, { buffer, contentType });
+    }
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    return res.send(buffer);
+  } catch (err) {
+    return res.status(502).send('Failed to fetch logo');
   }
 });
 

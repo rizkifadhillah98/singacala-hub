@@ -110,6 +110,7 @@ export function buildFormMap(standingsList, fixtures) {
         const sa = parseInt(match.skorAway, 10);
 
         standingsList.forEach((team) => {
+          const matchWithWeek = { ...match, pekan: week.pekan };
           if (matchClubs(team.klub, homeName)) {
             const result = sh > sa ? 'W' : (sh === sa ? 'D' : 'L');
             formMap[team.klub].push({
@@ -118,6 +119,7 @@ export function buildFormMap(standingsList, fixtures) {
               opponent: awayName,
               score: `${sh} - ${sa}`,
               isHome: true,
+              match: matchWithWeek,
             });
           } else if (matchClubs(team.klub, awayName)) {
             const result = sa > sh ? 'W' : (sa === sh ? 'D' : 'L');
@@ -127,6 +129,7 @@ export function buildFormMap(standingsList, fixtures) {
               opponent: homeName,
               score: `${sa} - ${sh}`,
               isHome: false,
+              match: matchWithWeek,
             });
           }
         });
@@ -135,5 +138,53 @@ export function buildFormMap(standingsList, fixtures) {
   });
 
   return formMap;
+}
+
+/**
+ * Position and animate a sliding active indicator inside a pill/tab container.
+ * Uses GPU-composited transform + width with zero layout shift.
+ */
+export function syncSlidingIndicator(
+  container,
+  activeEl,
+  sliderClass,
+  { centeredWidth = null, animate = true } = {}
+) {
+  if (!container || !activeEl) return false;
+  if (container.offsetWidth === 0 || activeEl.offsetWidth === 0) return false;
+
+  let slider = container.querySelector(`:scope > .${sliderClass}`);
+  const isFirstInit = !slider;
+  if (!slider) {
+    slider = document.createElement('span');
+    slider.className = sliderClass;
+    slider.setAttribute('aria-hidden', 'true');
+    container.prepend(slider);
+  }
+
+  container.classList.add('has-slider');
+
+  const width = centeredWidth || activeEl.offsetWidth;
+  const left = centeredWidth
+    ? activeEl.offsetLeft + (activeEl.offsetWidth - centeredWidth) / 2
+    : activeEl.offsetLeft;
+
+  const shouldSkipAnim = isFirstInit || !animate;
+  if (shouldSkipAnim) {
+    slider.classList.add('no-transition');
+  }
+
+  if (!centeredWidth) {
+    slider.style.width = `${width}px`;
+  }
+  slider.style.transform = `translate3d(${left}px, 0, 0)`;
+
+  if (shouldSkipAnim) {
+    void slider.offsetWidth; // force layout so initial placement never glides from 0
+    slider.classList.remove('no-transition');
+  }
+
+  slider.classList.add('ready');
+  return true;
 }
 

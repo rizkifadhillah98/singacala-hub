@@ -64,8 +64,8 @@
         <nav class="main-pill-navbar" aria-label="Navigasi Utama">
           <button class="nav-item-pill active" data-view="standings" id="nav-btn-standings">Klasemen</button>
           <button class="nav-item-pill" data-view="fixtures" id="nav-btn-fixtures">Jadwal & Hasil</button>
-          <button class="nav-item-pill" data-view="stats" id="nav-btn-stats">Statistik Tim</button>
           <button class="nav-item-pill" data-view="simulation" id="nav-btn-simulation">Simulator Liga</button>
+          <button class="nav-item-pill" data-view="stats" id="nav-btn-stats">Statistik Tim</button>
         </nav>
       </div>
 
@@ -147,6 +147,15 @@
 
       <!-- Subview Panel 1: Table -->
       <div id="standings-panel-table" class="standings-subview-panel active">
+        <!-- PSGC Next Match / Matchday Spotlight Strip -->
+        <div id="psgc-matchday-strip" class="psgc-matchday-strip" aria-live="polite">
+          <div class="psgc-strip-skeleton">
+            <div class="skeleton-bar sk-badge"></div>
+            <div class="skeleton-bar sk-match"></div>
+            <div class="skeleton-bar sk-actions"></div>
+          </div>
+        </div>
+
         <!-- Standings Table Container -->
         <div class="standings-table-container">
           <table class="standings-table" id="standings-table">
@@ -166,10 +175,13 @@
               </tr>
             </thead>
             <tbody id="standings-table-body">
-              <!-- Populated via Javascript -->
-              <tr>
-                <td colspan="11" class="loading-cell">Memuat data klasemen...</td>
-              </tr>
+              <!-- Skeleton Shimmer Loading Rows (replaced via Javascript) -->
+              <tr class="skeleton-row"><td colspan="11"><div class="skeleton-table-row"><span class="skeleton-bar sk-pos"></span><span class="skeleton-circle sk-logo"></span><span class="skeleton-bar sk-club"></span><span class="skeleton-bar sk-nums"></span><span class="skeleton-bar sk-form"></span></div></td></tr>
+              <tr class="skeleton-row"><td colspan="11"><div class="skeleton-table-row"><span class="skeleton-bar sk-pos"></span><span class="skeleton-circle sk-logo"></span><span class="skeleton-bar sk-club short"></span><span class="skeleton-bar sk-nums"></span><span class="skeleton-bar sk-form"></span></div></td></tr>
+              <tr class="skeleton-row"><td colspan="11"><div class="skeleton-table-row"><span class="skeleton-bar sk-pos"></span><span class="skeleton-circle sk-logo"></span><span class="skeleton-bar sk-club"></span><span class="skeleton-bar sk-nums"></span><span class="skeleton-bar sk-form"></span></div></td></tr>
+              <tr class="skeleton-row"><td colspan="11"><div class="skeleton-table-row"><span class="skeleton-bar sk-pos"></span><span class="skeleton-circle sk-logo"></span><span class="skeleton-bar sk-club med"></span><span class="skeleton-bar sk-nums"></span><span class="skeleton-bar sk-form"></span></div></td></tr>
+              <tr class="skeleton-row"><td colspan="11"><div class="skeleton-table-row"><span class="skeleton-bar sk-pos"></span><span class="skeleton-circle sk-logo"></span><span class="skeleton-bar sk-club"></span><span class="skeleton-bar sk-nums"></span><span class="skeleton-bar sk-form"></span></div></td></tr>
+              <tr class="skeleton-row"><td colspan="11"><div class="skeleton-table-row"><span class="skeleton-bar sk-pos"></span><span class="skeleton-circle sk-logo"></span><span class="skeleton-bar sk-club short"></span><span class="skeleton-bar sk-nums"></span><span class="skeleton-bar sk-form"></span></div></td></tr>
             </tbody>
           </table>
         </div>
@@ -228,7 +240,11 @@
 
           <!-- Interactive SVG Line Chart Viewport -->
           <div class="progression-chart-viewport" id="progression-chart-viewport">
-            <div class="progression-chart-loading">Memuat grafik riwayat posisi...</div>
+            <div class="progression-chart-loading skeleton-block-chart">
+              <div class="skeleton-bar sk-chart-line"></div>
+              <div class="skeleton-bar sk-chart-line med"></div>
+              <div class="skeleton-bar sk-chart-line short"></div>
+            </div>
           </div>
 
           <!-- Progression Legend Footer -->
@@ -358,6 +374,18 @@
             <p class="page-subtitle" id="stats-subtitle">Statistik performa klub Grup A Musim
               2026/27</p>
           </div>
+          <div class="stats-header-actions">
+            <button type="button" class="stats-compare-trigger-btn" id="btn-open-compare-clubs">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 3h5v5" />
+                <path d="M4 20 21 3" />
+                <path d="M21 16v5h-5" />
+                <path d="M15 15l6 6" />
+                <path d="M4 4l5 5" />
+              </svg>
+              <span id="btn-open-compare-clubs-label">Bandingkan Klub</span>
+            </button>
+          </div>
         </div>
 
         <!-- Category Filter Pills -->
@@ -462,20 +490,20 @@
     <!-- VIEW 4: SIMULATION (SIMULATOR LIGA)        -->
     <!-- ========================================== -->
     <section id="view-simulation" class="view-section">
-      <div id="sim-floating-summary" class="sim-floating-summary"></div>
       <!-- Populated dynamically via simulation.js -->
-      <div style="text-align: center; padding: 4rem 1rem; color: var(--text-dim);">
-        <div style="margin-bottom: 1rem; display: flex; justify-content: center;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 32px; height: 32px; opacity: 0.6;">
-            <circle cx="12" cy="12" r="3" />
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
-          </svg>
+      <div class="sim-skeleton-wrap" aria-label="Memuat Simulator Singacala Hub">
+        <div class="skeleton-bar sk-sim-header"></div>
+        <div class="sim-skeleton-grid">
+          <div class="skeleton-bar sk-sim-card"></div>
+          <div class="skeleton-bar sk-sim-card"></div>
         </div>
-        <p>Memuat Simulator Singacala Hub...</p>
       </div>
     </section>
 
   </main>
+
+  <!-- Mobile Simulator Floating Summary Bar (direct body child so viewport fixed positioning is never trapped) -->
+  <div id="sim-floating-summary" class="sim-floating-summary"></div>
 
   <!-- ========================================== -->
   <!-- SIDE DRAWER: HAMBURGER MENU               -->
@@ -549,8 +577,8 @@
         <span class="drawer-section-title">NAVIGASI MENU</span>
         <button class="drawer-link-btn" data-view="standings">🏆 Tabel Klasemen Lengkap</button>
         <button class="drawer-link-btn" data-view="fixtures">📅 Jadwal & Hasil</button>
-        <button class="drawer-link-btn" data-view="stats">📈 Analisis & Statistik Tim</button>
         <button class="drawer-link-btn" data-view="simulation">🎮 Simulator Liga 2026/27</button>
+        <button class="drawer-link-btn" data-view="stats">📈 Analisis & Statistik Tim</button>
       </div>
 
       <div class="drawer-section">
@@ -681,6 +709,114 @@
     </div>
   </div>
 
+  <!-- ================================================== -->
+  <!-- MODAL / BOTTOM SHEET: CLUB QUICK-VIEW              -->
+  <!-- ================================================== -->
+  <div class="club-quickview-backdrop" id="club-quickview-backdrop" role="dialog" aria-modal="true"
+    aria-labelledby="club-quickview-title">
+    <div class="club-quickview-box" id="club-quickview-box">
+      <div class="bottom-sheet-drag-handle" aria-hidden="true"></div>
+      <div class="club-quickview-header" id="club-quickview-header">
+        <div class="club-qv-identity">
+          <img id="club-qv-logo" class="club-qv-logo" src="" alt="" />
+          <div class="club-qv-title-wrap">
+            <h3 class="club-qv-title" id="club-quickview-title">Klub</h3>
+            <span class="club-qv-zone-badge" id="club-qv-zone-badge">Peringkat 1</span>
+          </div>
+        </div>
+        <button type="button" class="club-qv-close-btn" id="btn-close-club-quickview" aria-label="Tutup Ringkasan Klub">✕</button>
+      </div>
+      <div class="club-quickview-body" id="club-quickview-body">
+        <!-- Rendered dynamically via ui.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================== -->
+  <!-- MODAL / BOTTOM SHEET: COMPARE CLUBS (H2H)          -->
+  <!-- ================================================== -->
+  <div class="compare-modal-backdrop" id="compare-clubs-backdrop" role="dialog" aria-modal="true"
+    aria-labelledby="compare-modal-title">
+    <div class="compare-modal-box" id="compare-clubs-box">
+      <div class="bottom-sheet-drag-handle" aria-hidden="true"></div>
+      <div class="compare-modal-header" id="compare-clubs-header">
+        <div class="compare-modal-header-text">
+          <h3 class="compare-modal-title" id="compare-modal-title">Bandingkan Klub (Head-to-Head)</h3>
+          <p class="compare-modal-subtitle" id="compare-modal-subtitle">Komparasi statistik performa &amp; rekor pertemuan musim 2026/27</p>
+        </div>
+        <button type="button" class="compare-modal-close-btn" id="btn-close-compare-clubs" aria-label="Tutup Bandingkan Klub">✕</button>
+      </div>
+      <div class="compare-selector-bar">
+        <div class="compare-select-wrap">
+          <select id="compare-club-left" class="compare-club-select" aria-label="Pilih klub pertama"></select>
+        </div>
+        <button type="button" class="compare-swap-btn" id="btn-compare-swap" aria-label="Tukar posisi klub" title="Tukar posisi klub">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 3 4 7l4 4" />
+            <path d="M4 7h16" />
+            <path d="m16 21 4-4-4-4" />
+            <path d="M20 17H4" />
+          </svg>
+        </button>
+        <div class="compare-select-wrap">
+          <select id="compare-club-right" class="compare-club-select" aria-label="Pilih klub kedua"></select>
+        </div>
+      </div>
+      <div class="compare-modal-body" id="compare-clubs-body">
+        <!-- Rendered dynamically via stats.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================== -->
+  <!-- MODAL / BOTTOM SHEET: STORY POSTER PREVIEW (9:16)  -->
+  <!-- ================================================== -->
+  <div class="poster-modal-backdrop" id="story-poster-backdrop" role="dialog" aria-modal="true"
+    aria-labelledby="story-poster-title">
+    <div class="poster-modal-box" id="story-poster-box">
+      <div class="bottom-sheet-drag-handle" aria-hidden="true"></div>
+      <div class="poster-modal-header" id="story-poster-header">
+        <div class="poster-modal-header-text">
+          <h3 class="poster-modal-title" id="story-poster-title">Poster Prediksi Klasemen (9:16)</h3>
+          <p class="poster-modal-subtitle" id="story-poster-subtitle">Siap dibagikan ke Instagram Story atau WhatsApp Status (1080×1920 PNG)</p>
+        </div>
+        <button type="button" class="poster-modal-close-btn" id="btn-close-story-poster" aria-label="Tutup Pratinjau Poster">✕</button>
+      </div>
+      <div class="poster-modal-body" id="story-poster-body">
+        <div class="poster-canvas-frame">
+          <canvas id="story-poster-canvas" class="story-poster-canvas" width="1080" height="1920"></canvas>
+        </div>
+      </div>
+      <div class="poster-modal-footer">
+        <button type="button" class="poster-action-btn secondary" id="btn-poster-share" style="display: none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+          </svg>
+          <span id="btn-poster-share-label">Bagikan Langsung</span>
+        </button>
+        <button type="button" class="poster-action-btn primary" id="btn-poster-download">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span id="btn-poster-download-label">Unduh PNG (1080×1920)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Back-to-Top Button -->
+  <button type="button" id="btn-back-to-top" class="back-to-top-btn" aria-label="Kembali ke atas" title="Kembali ke atas">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 15l-6-6-6 6" />
+    </svg>
+  </button>
+
   <!-- Live Toast Notification -->
   <div id="toast" class="toast-notification">
     <div class="toast-icon" id="toast-icon">
@@ -720,6 +856,14 @@
       </svg>
       <span class="mobile-nav-label">Jadwal</span>
     </button>
+    <button class="mobile-nav-item" data-view="simulation" id="mobile-nav-simulation">
+      <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <polygon points="10 8 16 12 10 16 10 8" fill="currentColor" />
+      </svg>
+      <span class="mobile-nav-label">Simulator</span>
+    </button>
     <button class="mobile-nav-item" data-view="stats" id="mobile-nav-stats">
       <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
         stroke-linecap="round" stroke-linejoin="round">
@@ -728,14 +872,6 @@
         <line x1="6" y1="20" x2="6" y2="14" />
       </svg>
       <span class="mobile-nav-label">Statistik</span>
-    </button>
-    <button class="mobile-nav-item" data-view="simulation" id="mobile-nav-simulation">
-      <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10" />
-        <polygon points="10 8 16 12 10 16 10 8" fill="currentColor" />
-      </svg>
-      <span class="mobile-nav-label">Simulator</span>
     </button>
   </nav>
 

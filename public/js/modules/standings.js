@@ -3,54 +3,204 @@
 // ==========================================================================
 
 import { state } from './state.js';
-import { buildFormMap, showToast } from './utils.js';
+import { buildFormMap, showToast, matchClubs } from './utils.js';
 import { renderStatsOverview } from './stats.js';
-import { populateClubsFilterMenu } from './fixtures.js';
-import { renderProgressionChart, initProgressionTabs } from './progression-chart.js';
+import { populateClubsFilterMenu, openMatchDetail } from './fixtures.js';
+import {
+  renderProgressionChart,
+  initProgressionTabs,
+  computeGroupProgression,
+  focusClubInProgression,
+} from './progression-chart.js';
 import { renderPsgcOddsPanel, calculatePsgcOdds } from './psgc-odds.js';
-import { getLanguage, t } from './i18n.js';
+import { getLanguage, t, formatMatchDate } from './i18n.js';
 
-export { initProgressionTabs, renderProgressionChart, renderPsgcOddsPanel, calculatePsgcOdds };
-
-// Predefined rank trends to match screenshot realism (▲ up, ▼ down, neutral)
-const rankTrends = {
-  1: 'neutral',
-  2: 'up',
-  3: 'down',
-  4: 'down',
-  5: 'neutral',
-  6: 'up',
-  7: 'down',
-  8: 'up',
-  9: 'down',
-  10: 'neutral',
+export {
+  initProgressionTabs,
+  renderProgressionChart,
+  renderPsgcOddsPanel,
+  calculatePsgcOdds,
+  focusClubInProgression,
 };
+
+/**
+ * Compute real week-over-week rank delta for each club using progression history.
+ * Returns { [clubName]: { delta: number, prevWeek: number | null } }
+ */
+function computeRealRankDeltas() {
+  const deltas = {};
+  const groupName = state.selectedGroup || 'Grup A';
+  const prog = computeGroupProgression(groupName);
+  if (!prog || prog.emptyRange || !prog.trajectory) return deltas;
+
+  Object.entries(prog.trajectory).forEach(([clubName, points]) => {
+    if (!Array.isArray(points) || points.length < 2) {
+      deltas[clubName] = { delta: 0, prevWeek: null };
+      return;
+    }
+    const latest = points[points.length - 1];
+    const prev = points[points.length - 2];
+    // Positive delta means moved UP (e.g., prev rank 5 -> latest rank 3 = +2)
+    deltas[clubName] = {
+      delta: prev.rank - latest.rank,
+      prevWeek: prev.pekan,
+    };
+  });
+
+  return deltas;
+}
+
+/**
+ * Render the compact PSGC Matchday Spotlight Strip above the Standings table
+ */
+export function renderPsgcMatchdayStrip() {
+  const strip = document.getElementById('psgc-matchday-strip');
+  if (!strip) return;
+
+  if (!state.standingsData || !state.standingsData.klasemen || !Array.isArray(state.fixturesData)) {
+    return;
+  }
+
+  const isEn = getLanguage() === 'en';
+  const psgcTeam = state.standingsData.klasemen.find(
+    (team) => team.klub && team.klub.toLowerCase().includes('psgc')
+  );
+  if (!psgcTeam) {
+    strip.style.display = 'none';
+    return;
+  }
+
+  strip.style.display = '';
+
+  // Find PSGC's next upcoming (non-FT) match
+  const sortedWeeks = [...state.fixturesData].sort((a, b) => a.pekan - b.pekan);
+  let nextMatch = null;
+  for (const w of sortedWeeks) {
+    const found = (w.pertandingan || []).find(
+      (m) =>
+        m.status !== 'FT' &&
+        (matchClubs(m.timHome, psgcTeam.klub) || matchClubs(m.timAway, psgcTeam.klub))
+    );
+    if (found) {
+      nextMatch = { ...found, pekan: w.pekan };
+      break;
+    }
+  }
+
+  const rankPtsLabel = t('psgc_strip_rank_pts', {
+    rank: psgcTeam.posisi,
+    pts: psgcTeam.poin,
+  });
+
+  if (!nextMatch) {
+    strip.innerHTML = `
+      <div class="psgc-strip-inner is-complete">
+        <div class="psgc-strip-left">
+          <div class="psgc-strip-meta-row">
+            <span class="psgc-strip-pill done">${t('psgc_strip_season_done')}</span>
+            <span class="psgc-strip-rank-chip">${rankPtsLabel}</span>
+          </div>
+          <p class="psgc-strip-complete-text">${t('psgc_strip_all_done_text')}</p>
+        </div>
+        <div class="psgc-strip-actions">
+          <button type="button" class="psgc-strip-btn primary" id="btn-strip-psgc-odds">
+            <span>${t('psgc_strip_btn_odds')}</span>
+          </button>
+        </div>
+      </div>
+    `;
+  } else {
+    const isPsgcHome = matchClubs(nextMatch.timHome, psgcTeam.klub);
+    const venueTag = isPsgcHome ? t('psgc_strip_home') : t('psgc_strip_away');
+    const venueClass = isPsgcHome ? 'home' : 'away';
+    const weekLabel = isEn ? `MW ${nextMatch.pekan}` : `Pekan ${nextMatch.pekan}`;
+    const formattedDate = nextMatch.tanggal ? formatMatchDate(nextMatch.tanggal) : '';
+    const kickoffTime = nextMatch.jam || nextMatch.waktu || '';
+    const scheduleMeta = [formattedDate, kickoffTime ? `${kickoffTime} WIB` : '', nextMatch.stadion]
+      .filter(Boolean)
+      .join(' • ');
+
+    strip.innerHTML = `
+      <div class="psgc-strip-inner">
+        <div class="psgc-strip-left">
+          <div class="psgc-strip-meta-row">
+            <span class="psgc-strip-pill live-dot">${t('psgc_strip_next_badge')}</span>
+            <span class="psgc-strip-week-chip">${weekLabel}</span>
+            <span class="psgc-strip-venue-chip ${venueClass}">${venueTag}</span>
+            <span class="psgc-strip-rank-chip">${rankPtsLabel}</span>
+          </div>
+          <div class="psgc-strip-matchup">
+            <div class="psgc-strip-team ${isPsgcHome ? 'is-psgc' : ''}">
+              <img src="${nextMatch.logoHome || ''}" alt="${nextMatch.timHome}" class="psgc-strip-logo" loading="lazy" onerror="this.style.opacity='0.2'">
+              <span class="psgc-strip-team-name">${nextMatch.timHome}</span>
+            </div>
+            <span class="psgc-strip-vs">VS</span>
+            <div class="psgc-strip-team ${!isPsgcHome ? 'is-psgc' : ''}">
+              <img src="${nextMatch.logoAway || ''}" alt="${nextMatch.timAway}" class="psgc-strip-logo" loading="lazy" onerror="this.style.opacity='0.2'">
+              <span class="psgc-strip-team-name">${nextMatch.timAway}</span>
+            </div>
+          </div>
+          ${scheduleMeta ? `<div class="psgc-strip-schedule">${scheduleMeta}</div>` : ''}
+        </div>
+        <div class="psgc-strip-actions">
+          <button type="button" class="psgc-strip-btn secondary" id="btn-strip-match-detail">
+            <span>${t('psgc_strip_btn_detail')}</span>
+          </button>
+          <button type="button" class="psgc-strip-btn primary" id="btn-strip-psgc-odds">
+            <span>${t('psgc_strip_btn_odds')}</span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    const detailBtn = document.getElementById('btn-strip-match-detail');
+    if (detailBtn) {
+      detailBtn.addEventListener('click', () => openMatchDetail(nextMatch));
+    }
+  }
+
+  const oddsBtn = document.getElementById('btn-strip-psgc-odds');
+  if (oddsBtn) {
+    oddsBtn.addEventListener('click', () => {
+      const btnPsgc = document.getElementById('btn-subview-psgc');
+      if (btnPsgc) btnPsgc.click();
+    });
+  }
+}
 
 export function updateStandingsHeaders() {
   const isEn = getLanguage() === 'en';
   const table = document.getElementById('standings-table');
   if (!table) return;
 
-  const thClub = table.querySelector('.col-club');
-  const thPts = table.querySelector('[data-sort="poin"]');
-  const thMain = table.querySelector('[data-sort="main"]');
-  const thMenang = table.querySelector('[data-sort="menang"]');
-  const thSeri = table.querySelector('[data-sort="seri"]');
-  const thKalah = table.querySelector('[data-sort="kalah"]');
-  const thGf = table.querySelector('[data-sort="gf"]');
-  const thGa = table.querySelector('[data-sort="ga"]');
-  const thGd = table.querySelector('[data-sort="gd"]');
-  const thForm = table.querySelector('.col-form');
+  const activeCol = state.sortStandingsCol;
+  const isAsc = state.sortStandingsAsc;
 
-  if (thClub) thClub.innerHTML = `${isEn ? 'Club' : 'Klub'} <span class="sort-arrows">⇅</span>`;
-  if (thPts) thPts.innerHTML = `${isEn ? 'Pts' : 'Poin'} <span class="sort-arrows">⇅</span>`;
-  if (thMain) thMain.innerHTML = `${isEn ? 'P' : 'Main'} <span class="sort-arrows">⇅</span>`;
-  if (thMenang) thMenang.innerHTML = `${isEn ? 'W' : 'M'} <span class="sort-arrows">⇅</span>`;
-  if (thSeri) thSeri.innerHTML = `${isEn ? 'D' : 'S'} <span class="sort-arrows">⇅</span>`;
-  if (thKalah) thKalah.innerHTML = `${isEn ? 'L' : 'K'} <span class="sort-arrows">⇅</span>`;
-  if (thGf) thGf.innerHTML = `${isEn ? 'GF' : 'GM'} <span class="sort-arrows">⇅</span>`;
-  if (thGa) thGa.innerHTML = `${isEn ? 'GA' : 'GK'} <span class="sort-arrows">⇅</span>`;
-  if (thGd) thGd.innerHTML = `${isEn ? 'GD' : 'SG'} <span class="sort-arrows">⇅</span>`;
+  const headers = [
+    { sel: '[data-sort="posisi"]', label: 'Pos' },
+    { sel: '.col-club', label: isEn ? 'Club' : 'Klub' },
+    { sel: '[data-sort="poin"]', label: isEn ? 'Pts' : 'Poin' },
+    { sel: '[data-sort="main"]', label: isEn ? 'P' : 'Main' },
+    { sel: '[data-sort="menang"]', label: isEn ? 'W' : 'M' },
+    { sel: '[data-sort="seri"]', label: isEn ? 'D' : 'S' },
+    { sel: '[data-sort="kalah"]', label: isEn ? 'L' : 'K' },
+    { sel: '[data-sort="gf"]', label: isEn ? 'GF' : 'GM' },
+    { sel: '[data-sort="ga"]', label: isEn ? 'GA' : 'GK' },
+    { sel: '[data-sort="gd"]', label: isEn ? 'GD' : 'SG' },
+  ];
+
+  headers.forEach(({ sel, label }) => {
+    const th = table.querySelector(sel);
+    if (!th) return;
+    const colKey = th.getAttribute('data-sort');
+    const isActive = colKey && colKey === activeCol;
+    const arrow = isActive ? (isAsc ? '▲' : '▼') : '⇅';
+    th.classList.toggle('sort-active', !!isActive);
+    th.setAttribute('aria-sort', isActive ? (isAsc ? 'ascending' : 'descending') : 'none');
+    th.innerHTML = `${label} <span class="sort-arrows ${isActive ? 'active' : ''}">${arrow}</span>`;
+  });
+
+  const thForm = table.querySelector('.col-form');
   if (thForm) thForm.textContent = isEn ? 'Last 5' : '5 Laga Terakhir';
 }
 
@@ -82,12 +232,14 @@ export function renderStandingsTable() {
   const isEn = getLanguage() === 'en';
   updateStandingsHeaders();
   updateStandingsLegends();
+  renderPsgcMatchdayStrip();
 
   if (!state.standingsData || !state.standingsData.klasemen) {
     tbody.innerHTML = `<tr><td colspan="11" class="loading-cell">${isEn ? 'Standings data unavailable.' : 'Data klasemen tidak tersedia.'}</td></tr>`;
     return;
   }
 
+  const realDeltas = computeRealRankDeltas();
   let list = [...state.standingsData.klasemen];
 
   // Sorting
@@ -135,15 +287,25 @@ export function renderStandingsTable() {
           : `Peringkat ${pos}: Bertahan di Liga 2`;
       }
 
-      // Rank trend icon
-      const trend = rankTrends[pos] || 'neutral';
+      // Real week-over-week rank trend icon
+      const deltaInfo = realDeltas[team.klub] || { delta: 0, prevWeek: null };
       let trendIcon = '';
-      if (trend === 'up') {
-        trendIcon = `<span class="rank-trend-icon up" title="${isEn ? 'Rank up' : 'Naik peringkat'}">▲</span>`;
-      } else if (trend === 'down') {
-        trendIcon = `<span class="rank-trend-icon down" title="${isEn ? 'Rank down' : 'Turun peringkat'}">▼</span>`;
+      if (deltaInfo.delta > 0) {
+        const tip = deltaInfo.prevWeek
+          ? t('rank_trend_up_by', { delta: deltaInfo.delta, prevWeek: deltaInfo.prevWeek })
+          : (isEn ? 'Rank up' : 'Naik peringkat');
+        trendIcon = `<span class="rank-trend-icon up" title="${tip}">▲<span class="trend-delta-num">${deltaInfo.delta}</span></span>`;
+      } else if (deltaInfo.delta < 0) {
+        const absDelta = Math.abs(deltaInfo.delta);
+        const tip = deltaInfo.prevWeek
+          ? t('rank_trend_down_by', { delta: absDelta, prevWeek: deltaInfo.prevWeek })
+          : (isEn ? 'Rank down' : 'Turun peringkat');
+        trendIcon = `<span class="rank-trend-icon down" title="${tip}">▼<span class="trend-delta-num">${absDelta}</span></span>`;
       } else {
-        trendIcon = `<span class="rank-trend-icon neutral"></span>`;
+        const tip = deltaInfo.prevWeek
+          ? t('rank_trend_same', { prevWeek: deltaInfo.prevWeek })
+          : '';
+        trendIcon = `<span class="rank-trend-icon neutral" ${tip ? `title="${tip}"` : ''}></span>`;
       }
 
       // Penalty badge
@@ -152,21 +314,28 @@ export function renderStandingsTable() {
           ? `<span class="penalty-tag" title="${isEn ? `Penalty deduction of ${Math.abs(team.catatanPenalti)} points` : `Sanksi pengurangan ${Math.abs(team.catatanPenalti)} poin`}">${team.catatanPenalti}</span>`
           : '';
 
-      // Last 5 matches Form
+      // Last 5 matches Form (clickable to open Match Detail)
       const history = state.teamsFormMap[team.klub] || [];
       const last5 = history.slice(-5);
 
       let formBadgesHtml = '';
       if (last5.length > 0) {
+        const clickHint = t('form_badge_click_hint');
         formBadgesHtml = last5
           .map((m, mIdx) => {
             const isLatest = mIdx === last5.length - 1;
             const resClass = m.result.toLowerCase();
+            const matchTip = isEn
+              ? `Matchweek ${m.pekan}: vs ${m.opponent} (${m.score}) — ${clickHint}`
+              : `Pekan ${m.pekan}: vs ${m.opponent} (${m.score}) — ${clickHint}`;
             return `
-              <span class="form-circle ${resClass} ${isLatest ? 'latest' : ''}" 
-                    title="${isEn ? `Matchweek ${m.pekan}: vs ${m.opponent} (${m.score})` : `Pekan ${m.pekan}: vs ${m.opponent} (${m.score})`}">
+              <button type="button" class="form-circle form-circle-btn ${resClass} ${isLatest ? 'latest' : ''}"
+                      data-form-club="${team.klub.replace(/"/g, '&quot;')}"
+                      data-form-idx="${mIdx}"
+                      title="${matchTip}"
+                      aria-label="${matchTip}">
                 ${m.result}
-              </span>
+              </button>
             `;
           })
           .join('');
@@ -176,9 +345,10 @@ export function renderStandingsTable() {
 
       const gdSign = team.gd > 0 ? `+${team.gd}` : team.gd;
       const isPsgc = team.klub && team.klub.toLowerCase().includes('psgc');
+      const rowHint = t('club_qv_row_hint');
 
       return `
-        <tr class="${rowClass} ${isPsgc ? 'psgc-row' : ''}" title="${rankTitle}" data-club="${team.klub}">
+        <tr class="standings-clickable-row ${rowClass} ${isPsgc ? 'psgc-row' : ''}" title="${rankTitle} — ${rowHint}" data-club="${team.klub.replace(/"/g, '&quot;')}" tabindex="0">
           <td class="col-pos">
             <div class="pos-cell-wrap" title="${rankTitle}">
               <span class="rank-number">${pos}</span>
@@ -209,6 +379,54 @@ export function renderStandingsTable() {
       `;
     })
     .join('');
+
+  bindStandingsInteractions(tbody);
+}
+
+let standingsInteractionsBound = false;
+
+function bindStandingsInteractions(tbody) {
+  if (standingsInteractionsBound || !tbody) return;
+  standingsInteractionsBound = true;
+
+  tbody.addEventListener('click', (e) => {
+    // 1. Click on a Last 5 form badge -> open Match Detail directly
+    const formBtn = e.target.closest('.form-circle-btn');
+    if (formBtn) {
+      e.stopPropagation();
+      const club = formBtn.getAttribute('data-form-club');
+      const idx = parseInt(formBtn.getAttribute('data-form-idx'), 10);
+      const history = (state.teamsFormMap && state.teamsFormMap[club]) || [];
+      const last5 = history.slice(-5);
+      const entry = last5[idx];
+      if (entry && entry.match) {
+        openMatchDetail(entry.match);
+      }
+      return;
+    }
+
+    // 2. Click on a club row -> open Club Quick-View
+    const row = e.target.closest('tr[data-club]');
+    if (row) {
+      const clubName = row.getAttribute('data-club');
+      if (clubName) {
+        window.dispatchEvent(new CustomEvent('singacala:open-club-quickview', { detail: { clubName } }));
+      }
+    }
+  });
+
+  tbody.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (e.target.closest('.form-circle-btn')) return;
+    const row = e.target.closest('tr[data-club]');
+    if (row) {
+      e.preventDefault();
+      const clubName = row.getAttribute('data-club');
+      if (clubName) {
+        window.dispatchEvent(new CustomEvent('singacala:open-club-quickview', { detail: { clubName } }));
+      }
+    }
+  });
 }
 
 // Standings Table Sorting Handler

@@ -4,18 +4,20 @@
 
 import { state } from './state.js';
 import { navigateTo } from './router.js';
-import { formatTimestamp, showToast, buildFormMap, matchClubs } from './utils.js';
-import { t, getLanguage, setLanguage } from './i18n.js';
+import { formatTimestamp, showToast, buildFormMap, matchClubs, syncSlidingIndicator } from './utils.js';
+import { t, getLanguage, setLanguage, formatMatchDate } from './i18n.js';
 import {
   switchGroup,
   renderStandingsTable,
   renderProgressionChart,
   renderPsgcOddsPanel,
+  focusClubInProgression,
 } from './standings.js';
 import { clearPsgcOddsCache } from './psgc-odds.js';
 import {
   generateRealisticScore,
   resolveOfficialStandingsTies,
+  syncOfficialDataToSimulation,
 } from './simulation.js';
 import { generateRound3Fixtures } from './round3-regulasi.js';
 import {
@@ -25,16 +27,23 @@ import {
   populateClubsFilterMenu,
   renderMatchweekCarousel,
   setupMatchDetailEvents,
+  openMatchDetail,
   closeMatchDetail,
 } from './fixtures.js';
 import {
   renderStatsOverview,
   closeStatDetail,
   renderStatsDetailView,
+  setupCompareClubsModal,
+  closeCompareClubsModal,
 } from './stats.js';
 import {
   renderSimFloatingSummaryBar,
 } from './simulation.js';
+import {
+  setupStoryPosterModal,
+  closeStoryPosterModal,
+} from './story-poster.js';
 
 // ==========================================================================
 // DUMMY WEEKLY UPDATE TESTING (IN-MEMORY ONLY, NEVER WRITES TO SERVER FILES)
@@ -105,6 +114,7 @@ function refreshAllDataViews() {
   syncMatchweekDropdownText();
   populateClubsFilterMenu();
   renderFixturesStream();
+  syncOfficialDataToSimulation(true);
   syncDummyUI();
 }
 
@@ -467,8 +477,45 @@ export function setupSearch() {
 // NAVIGATION & VIEW SWITCHING
 // ==========================================================================
 
+const MAIN_VIEW_ORDER = ['standings', 'fixtures', 'simulation', 'stats'];
+let lastRenderedView = null;
+
+function syncAllNavigationSliders(animate = true) {
+  const desktopNav = document.querySelector('.main-pill-navbar');
+  const activeDesktopBtn = desktopNav ? desktopNav.querySelector('.nav-item-pill.active') : null;
+  if (desktopNav && activeDesktopBtn) {
+    syncSlidingIndicator(desktopNav, activeDesktopBtn, 'nav-pill-slider', { animate });
+  }
+
+  const mobileNav = document.getElementById('mobile-bottom-nav');
+  const activeMobileBtn = mobileNav ? mobileNav.querySelector('.mobile-nav-item.active') : null;
+  if (mobileNav && activeMobileBtn) {
+    syncSlidingIndicator(mobileNav, activeMobileBtn, 'mobile-nav-slider', {
+      centeredWidth: 28,
+      animate,
+    });
+  }
+
+  const subnavPills = document.querySelector('.standings-subnav-pills');
+  const activeSubBtn = subnavPills ? subnavPills.querySelector('.subnav-pill-btn.active') : null;
+  if (subnavPills && activeSubBtn) {
+    syncSlidingIndicator(subnavPills, activeSubBtn, 'subnav-pill-slider', { animate: false });
+  }
+
+  const simToggle = document.querySelector('.sim-mobile-view-toggle');
+  const activeSimBtn = simToggle ? simToggle.querySelector('.sim-mobile-toggle-btn.active') : null;
+  if (simToggle && activeSimBtn) {
+    syncSlidingIndicator(simToggle, activeSimBtn, 'sim-mobile-tab-slider', { animate: false });
+  }
+}
+
 export function switchView(viewName, shouldScroll = true) {
+  const prevView = lastRenderedView;
+  const prevIdx = prevView ? MAIN_VIEW_ORDER.indexOf(prevView) : -1;
+  const nextIdx = MAIN_VIEW_ORDER.indexOf(viewName);
+
   state.currentView = viewName;
+  lastRenderedView = viewName;
 
   // Update Main Navbar Pills
   document.querySelectorAll('.nav-item-pill').forEach((btn) => {
@@ -490,19 +537,28 @@ export function switchView(viewName, shouldScroll = true) {
     }
   });
 
-  // Hide all view sections
+  // Hide all view sections & clear directional animation classes
   document.querySelectorAll('.view-section').forEach((sec) => {
-    sec.classList.remove('active');
+    sec.classList.remove('active', 'anim-slide-right', 'anim-slide-left', 'anim-fade-in');
   });
 
-  // Show target section
+  // Instant scroll reset before sliding the incoming view for native-like clarity
+  if (shouldScroll && prevView && prevView !== viewName) {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  // Show target section with directional slide + fade
   const targetSec = document.getElementById(`view-${viewName}`);
   if (targetSec) {
-    targetSec.classList.add('active');
-    if (shouldScroll) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    let animClass = 'anim-fade-in';
+    if (prevIdx !== -1 && nextIdx !== -1 && prevIdx !== nextIdx) {
+      animClass = nextIdx > prevIdx ? 'anim-slide-right' : 'anim-slide-left';
     }
+    targetSec.classList.add('active', animClass);
   }
+
+  // Glide desktop pill & mobile bottom indicator
+  syncAllNavigationSliders(Boolean(prevView && prevView !== viewName));
 
   // Refresh view-specific renders if needed
   if (viewName === 'stats' && state.statsViewMode === 'overview') {
@@ -511,6 +567,21 @@ export function switchView(viewName, shouldScroll = true) {
     renderMatchweekCarousel();
   } else if (viewName === 'simulation') {
     renderSimFloatingSummaryBar();
+    requestAnimationFrame(() => {
+      const simToggle = document.querySelector('.sim-mobile-view-toggle');
+      const activeSimBtn = simToggle ? simToggle.querySelector('.sim-mobile-toggle-btn.active') : null;
+      if (simToggle && activeSimBtn) {
+        syncSlidingIndicator(simToggle, activeSimBtn, 'sim-mobile-tab-slider', { animate: false });
+      }
+    });
+  } else if (viewName === 'standings') {
+    requestAnimationFrame(() => {
+      const subnavPills = document.querySelector('.standings-subnav-pills');
+      const activeSubBtn = subnavPills ? subnavPills.querySelector('.subnav-pill-btn.active') : null;
+      if (subnavPills && activeSubBtn) {
+        syncSlidingIndicator(subnavPills, activeSubBtn, 'subnav-pill-slider', { animate: false });
+      }
+    });
   }
 
   // Show / hide simulator floating summary bar (mobile <= 768px only)
@@ -522,13 +593,20 @@ export function switchView(viewName, shouldScroll = true) {
 }
 
 export function setupNavigation() {
-  // Handle viewport resize for mobile-only floating bars
+  // Initial slider positioning & font-load / resize synchronization
+  requestAnimationFrame(() => syncAllNavigationSliders(false));
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => syncAllNavigationSliders(false));
+  }
+
+  // Handle viewport resize for mobile-only floating bars & sliding indicators
   window.addEventListener('resize', () => {
     const simFloatBar = document.getElementById('sim-floating-summary');
     if (simFloatBar) {
       const isMobile = window.innerWidth <= 768;
       simFloatBar.style.display = (isMobile && state.currentView === 'simulation') ? 'flex' : 'none';
     }
+    syncAllNavigationSliders(false);
   });
 
   // Brand Logo to Home/Standings
@@ -781,11 +859,11 @@ export function setupBottomSheetGestures(sheetBoxEl, backdropEl, onClose) {
 
     const touch = e.touches[0];
     const target = touch.target;
-    const scrollContainer = sheetBoxEl.querySelector('.match-detail-body, .disclaimer-modal-body, .r3-modal-body, .search-results-list, .info-modal-body');
+    const scrollContainer = sheetBoxEl.querySelector('.match-detail-body, .club-quickview-body, .compare-modal-body, .poster-modal-body, .disclaimer-modal-body, .r3-modal-body, .search-results-list, .info-modal-body');
 
     // Only allow swipe down if content is scrolled near top or touching header/handle
     const isAtTop = !scrollContainer || scrollContainer.scrollTop <= 2;
-    const isHeaderOrHandle = !!target.closest('.bottom-sheet-drag-handle, .match-detail-header, .disclaimer-modal-header, .r3-modal-header, .info-modal-header');
+    const isHeaderOrHandle = !!target.closest('.bottom-sheet-drag-handle, .match-detail-header, .club-quickview-header, .compare-modal-header, .poster-modal-header, .disclaimer-modal-header, .r3-modal-header, .info-modal-header');
 
     if (!isAtTop && !isHeaderOrHandle) return;
 
@@ -1175,6 +1253,336 @@ export function setupModals() {
       document.body.style.overflow = '';
     });
   }
+
+  // Club Quick-View Modal / Bottom Sheet
+  setupClubQuickView();
+
+  // Compare Clubs (H2H) Modal / Bottom Sheet
+  setupCompareClubsModal();
+  const compareBox = document.getElementById('compare-clubs-box');
+  const compareBackdrop = document.getElementById('compare-clubs-backdrop');
+  if (compareBox && compareBackdrop) {
+    setupBottomSheetGestures(compareBox, compareBackdrop, closeCompareClubsModal);
+  }
+
+  // Story Poster Preview Modal / Bottom Sheet
+  setupStoryPosterModal();
+  const posterBox = document.getElementById('story-poster-box');
+  const posterBackdrop = document.getElementById('story-poster-backdrop');
+  if (posterBox && posterBackdrop) {
+    setupBottomSheetGestures(posterBox, posterBackdrop, closeStoryPosterModal);
+  }
+
+  // Floating Back-to-Top Button
+  setupBackToTop();
+}
+
+// ==========================================================================
+// CLUB QUICK-VIEW MODAL / BOTTOM SHEET
+// ==========================================================================
+
+let activeClubQuickViewName = null;
+
+export function closeClubQuickView() {
+  const backdrop = document.getElementById('club-quickview-backdrop');
+  if (!backdrop) return;
+  backdrop.classList.remove('show');
+  document.body.style.overflow = '';
+  activeClubQuickViewName = null;
+}
+
+export function openClubQuickView(clubName) {
+  const backdrop = document.getElementById('club-quickview-backdrop');
+  const titleEl = document.getElementById('club-quickview-title');
+  const logoEl = document.getElementById('club-qv-logo');
+  const zoneBadgeEl = document.getElementById('club-qv-zone-badge');
+  const bodyEl = document.getElementById('club-quickview-body');
+  const closeBtn = document.getElementById('btn-close-club-quickview');
+
+  if (!backdrop || !bodyEl || !state.standingsData || !state.standingsData.klasemen) return;
+
+  const team = state.standingsData.klasemen.find((c) => matchClubs(c.klub, clubName));
+  if (!team) return;
+
+  activeClubQuickViewName = team.klub;
+  const isEn = getLanguage() === 'en';
+  const pos = Number(team.posisi) || 0;
+  const isPsgc = team.klub && team.klub.toLowerCase().includes('psgc');
+
+  if (closeBtn) closeBtn.setAttribute('aria-label', t('club_qv_close_aria'));
+  if (titleEl) titleEl.textContent = team.klub;
+  if (logoEl) {
+    logoEl.src = team.logo || '';
+    logoEl.alt = team.klub;
+  }
+
+  // Zone label & color class
+  let zoneClass = 'safe';
+  let zoneText = isEn ? `Rank ${pos} • Safe Zone` : `Peringkat ${pos} • Zona Aman`;
+  if (pos === 1) {
+    zoneClass = 'grandfinal';
+    zoneText = isEn ? 'Rank 1 • Grand Final & Auto Promotion' : 'Peringkat 1 • Grand Final & Promosi Otomatis';
+  } else if (pos === 2) {
+    zoneClass = 'playoff-promosi';
+    zoneText = isEn ? 'Rank 2 • Promotion Play-off' : 'Peringkat 2 • Play-off Promosi';
+  } else if (pos === 9) {
+    zoneClass = 'playoff-degradasi';
+    zoneText = isEn ? 'Rank 9 • Relegation Play-off' : 'Peringkat 9 • Play-off Degradasi';
+  } else if (pos === 10) {
+    zoneClass = 'relegation';
+    zoneText = isEn ? 'Rank 10 • Direct Relegation' : 'Peringkat 10 • Degradasi Langsung';
+  }
+
+  if (zoneBadgeEl) {
+    zoneBadgeEl.textContent = zoneText;
+    zoneBadgeEl.className = `club-qv-zone-badge ${zoneClass}`;
+  }
+
+  // Last 5 matches from formMap
+  const history = (state.teamsFormMap && state.teamsFormMap[team.klub]) || [];
+  const last5 = history.slice(-5).reverse(); // Most recent first
+
+  // Next 3 upcoming matches from fixturesData
+  const upcoming = [];
+  if (Array.isArray(state.fixturesData)) {
+    const sortedWeeks = [...state.fixturesData].sort((a, b) => a.pekan - b.pekan);
+    for (const w of sortedWeeks) {
+      const m = (w.pertandingan || []).find(
+        (item) =>
+          item.status !== 'FT' &&
+          (matchClubs(item.timHome, team.klub) || matchClubs(item.timAway, team.klub))
+      );
+      if (m) {
+        upcoming.push({ ...m, pekan: w.pekan });
+        if (upcoming.length >= 3) break;
+      }
+    }
+  }
+
+  const gdSign = team.gd > 0 ? `+${team.gd}` : `${team.gd}`;
+  const penaltyHtml =
+    team.catatanPenalti < 0
+      ? `<span class="club-qv-penalty-pill">${team.catatanPenalti} ${isEn ? 'Pts Deduction' : 'Sanksi Poin'}</span>`
+      : '';
+
+  const last5Html =
+    last5.length > 0
+      ? last5
+          .map((m, idx) => {
+            const resClass = m.result.toLowerCase();
+            const venueText = m.isHome ? t('psgc_strip_home') : t('psgc_strip_away');
+            const weekText = isEn ? `MW ${m.pekan}` : `P${m.pekan}`;
+            return `
+              <button type="button" class="club-qv-match-row clickable" data-qv-last5-idx="${idx}">
+                <span class="club-qv-week-tag">${weekText}</span>
+                <span class="club-qv-venue-tag ${m.isHome ? 'home' : 'away'}">${venueText}</span>
+                <span class="club-qv-opp-name">vs ${m.opponent}</span>
+                <span class="club-qv-score">${m.score}</span>
+                <span class="form-circle ${resClass}">${m.result}</span>
+              </button>
+            `;
+          })
+          .join('')
+      : `<div class="club-qv-empty">${t('club_qv_no_matches')}</div>`;
+
+  const upcomingHtml =
+    upcoming.length > 0
+      ? upcoming
+          .map((m, idx) => {
+            const isHome = matchClubs(m.timHome, team.klub);
+            const oppName = isHome ? m.timAway : m.timHome;
+            const venueText = isHome ? t('psgc_strip_home') : t('psgc_strip_away');
+            const weekText = isEn ? `MW ${m.pekan}` : `P${m.pekan}`;
+            const dateStr = m.tanggal ? formatMatchDate(m.tanggal) : '';
+            return `
+              <button type="button" class="club-qv-match-row clickable" data-qv-upcoming-idx="${idx}">
+                <span class="club-qv-week-tag">${weekText}</span>
+                <span class="club-qv-venue-tag ${isHome ? 'home' : 'away'}">${venueText}</span>
+                <span class="club-qv-opp-name">vs ${oppName}</span>
+                <span class="club-qv-date">${dateStr}</span>
+              </button>
+            `;
+          })
+          .join('')
+      : `<div class="club-qv-empty">${t('club_qv_no_upcoming')}</div>`;
+
+  bodyEl.innerHTML = `
+    <div class="club-qv-kpi-grid">
+      <div class="club-qv-kpi">
+        <span class="club-qv-kpi-label">${t('club_qv_pts_label')}</span>
+        <strong class="club-qv-kpi-value accent">${team.poin}</strong>
+      </div>
+      <div class="club-qv-kpi">
+        <span class="club-qv-kpi-label">${t('club_qv_record_label')}</span>
+        <strong class="club-qv-kpi-value">${team.menang}-${team.seri}-${team.kalah}</strong>
+      </div>
+      <div class="club-qv-kpi">
+        <span class="club-qv-kpi-label">${t('club_qv_gd_label')}</span>
+        <strong class="club-qv-kpi-value ${team.gd > 0 ? 'pos' : team.gd < 0 ? 'neg' : ''}">${gdSign}</strong>
+      </div>
+      <div class="club-qv-kpi">
+        <span class="club-qv-kpi-label">${t('club_qv_goals_label')}</span>
+        <strong class="club-qv-kpi-value">${team.gf} / ${team.ga}</strong>
+      </div>
+    </div>
+    ${penaltyHtml ? `<div class="club-qv-penalty-row">${penaltyHtml}</div>` : ''}
+
+    <div class="club-qv-section">
+      <div class="club-qv-section-head">
+        <h4>${t('club_qv_last5_title')}</h4>
+        <span class="club-qv-section-hint">${t('club_qv_last5_hint')}</span>
+      </div>
+      <div class="club-qv-match-list">${last5Html}</div>
+    </div>
+
+    <div class="club-qv-section">
+      <div class="club-qv-section-head">
+        <h4>${t('club_qv_upcoming_title')}</h4>
+      </div>
+      <div class="club-qv-match-list">${upcomingHtml}</div>
+    </div>
+
+    <div class="club-qv-actions">
+      <button type="button" class="club-qv-action-btn secondary" id="btn-qv-all-fixtures">
+        <span>${t('club_qv_btn_fixtures')}</span>
+      </button>
+      <button type="button" class="club-qv-action-btn secondary" id="btn-qv-progression">
+        <span>${t('club_qv_btn_progression')}</span>
+      </button>
+      ${
+        isPsgc
+          ? `<button type="button" class="club-qv-action-btn primary" id="btn-qv-psgc-odds"><span>${t('club_qv_btn_odds')}</span></button>`
+          : ''
+      }
+    </div>
+  `;
+
+  // Bind clickable match rows -> open Match Detail
+  bodyEl.querySelectorAll('[data-qv-last5-idx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.getAttribute('data-qv-last5-idx'), 10);
+      const entry = last5[idx];
+      if (entry && entry.match) {
+        closeClubQuickView();
+        openMatchDetail(entry.match);
+      }
+    });
+  });
+
+  bodyEl.querySelectorAll('[data-qv-upcoming-idx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.getAttribute('data-qv-upcoming-idx'), 10);
+      const m = upcoming[idx];
+      if (m) {
+        closeClubQuickView();
+        openMatchDetail(m);
+      }
+    });
+  });
+
+  // Action: View All Fixtures filtered by club
+  const btnFixtures = document.getElementById('btn-qv-all-fixtures');
+  if (btnFixtures) {
+    btnFixtures.addEventListener('click', () => {
+      closeClubQuickView();
+      state.selectedClubFilter = team.klub;
+      const clubLabel = document.getElementById('selected-club-text');
+      if (clubLabel) clubLabel.textContent = team.klub;
+      populateClubsFilterMenu();
+      navigateTo(`fixtures?club=${encodeURIComponent(team.klub)}`);
+    });
+  }
+
+  // Action: Highlight club in Progression chart
+  const btnProg = document.getElementById('btn-qv-progression');
+  if (btnProg) {
+    btnProg.addEventListener('click', () => {
+      closeClubQuickView();
+      focusClubInProgression(team.klub);
+    });
+  }
+
+  // Action: Open PSGC Odds tab (for PSGC Ciamis)
+  const btnPsgcOdds = document.getElementById('btn-qv-psgc-odds');
+  if (btnPsgcOdds) {
+    btnPsgcOdds.addEventListener('click', () => {
+      closeClubQuickView();
+      const btnPsgc = document.getElementById('btn-subview-psgc');
+      if (btnPsgc) btnPsgc.click();
+    });
+  }
+
+  backdrop.classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function setupClubQuickView() {
+  const backdrop = document.getElementById('club-quickview-backdrop');
+  const box = document.getElementById('club-quickview-box');
+  const closeBtn = document.getElementById('btn-close-club-quickview');
+
+  if (!backdrop || !box) return;
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', closeClubQuickView);
+  }
+
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) closeClubQuickView();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && backdrop.classList.contains('show')) {
+      closeClubQuickView();
+    }
+  });
+
+  setupBottomSheetGestures(box, backdrop, closeClubQuickView);
+
+  window.addEventListener('singacala:open-club-quickview', (e) => {
+    const clubName = e && e.detail && e.detail.clubName;
+    if (clubName) openClubQuickView(clubName);
+  });
+}
+
+// ==========================================================================
+// FLOATING BACK-TO-TOP BUTTON
+// ==========================================================================
+
+function setupBackToTop() {
+  const btn = document.getElementById('btn-back-to-top');
+  if (!btn) return;
+
+  const syncAria = () => {
+    const label = t('back_to_top_aria');
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('title', label);
+  };
+  syncAria();
+
+  let ticking = false;
+  const updateVisibility = () => {
+    const shouldShow = window.scrollY > 360;
+    btn.classList.toggle('visible', shouldShow);
+    ticking = false;
+  };
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        requestAnimationFrame(updateVisibility);
+        ticking = true;
+      }
+    },
+    { passive: true }
+  );
+
+  btn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  updateVisibility();
 }
 
 // ==========================================================================
@@ -1183,10 +1591,15 @@ export function setupModals() {
 
 const DISCLAIMER_STORAGE_KEY = 'pc_disclaimer_accepted';
 const DISCLAIMER_REOPEN_KEY = 'pc_reopen_disclaimer';
+const DISCLAIMER_CHANNEL_NAME = 'pc_disclaimer_session_v1';
+const DISCLAIMER_PING_TIMEOUT_MS = 120;
+
+const currentTabId = `tab_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+let disclaimerChannel = null;
 
 function isDisclaimerAccepted() {
   try {
-    return localStorage.getItem(DISCLAIMER_STORAGE_KEY) === 'true';
+    return sessionStorage.getItem(DISCLAIMER_STORAGE_KEY) === 'true';
   } catch (_) {
     return false;
   }
@@ -1194,10 +1607,60 @@ function isDisclaimerAccepted() {
 
 function markDisclaimerAccepted() {
   try {
-    localStorage.setItem(DISCLAIMER_STORAGE_KEY, 'true');
+    sessionStorage.setItem(DISCLAIMER_STORAGE_KEY, 'true');
   } catch (_) {
-    // defensive fallback if localStorage is disabled
+    // defensive fallback if sessionStorage is disabled
   }
+}
+
+function getDisclaimerChannel() {
+  if (disclaimerChannel) return disclaimerChannel;
+  if (typeof BroadcastChannel === 'undefined') return null;
+  try {
+    disclaimerChannel = new BroadcastChannel(DISCLAIMER_CHANNEL_NAME);
+    return disclaimerChannel;
+  } catch (_) {
+    return null;
+  }
+}
+
+function checkActiveTabsForDisclaimerAcceptance() {
+  if (isDisclaimerAccepted()) return Promise.resolve(true);
+
+  const channel = getDisclaimerChannel();
+  if (!channel) return Promise.resolve(false);
+
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (accepted) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      channel.removeEventListener('message', onReply);
+      resolve(accepted);
+    };
+
+    const onReply = (event) => {
+      const msg = event && event.data;
+      if (!msg) return;
+      if (
+        (msg.type === 'ACK_DISCLAIMER' && msg.targetTabId === currentTabId) ||
+        msg.type === 'ACCEPTED_DISCLAIMER'
+      ) {
+        markDisclaimerAccepted();
+        finish(true);
+      }
+    };
+
+    channel.addEventListener('message', onReply);
+    const timer = setTimeout(() => finish(false), DISCLAIMER_PING_TIMEOUT_MS);
+
+    try {
+      channel.postMessage({ type: 'PING_DISCLAIMER', tabId: currentTabId });
+    } catch (_) {
+      finish(false);
+    }
+  });
 }
 
 export function setupDisclaimerModal() {
@@ -1231,8 +1694,33 @@ export function setupDisclaimerModal() {
     document.body.style.overflow = '';
   };
 
+  const channel = getDisclaimerChannel();
+  if (channel) {
+    channel.addEventListener('message', (event) => {
+      const msg = event && event.data;
+      if (!msg) return;
+      if (msg.type === 'PING_DISCLAIMER' && msg.tabId !== currentTabId && isDisclaimerAccepted()) {
+        try {
+          channel.postMessage({ type: 'ACK_DISCLAIMER', targetTabId: msg.tabId });
+        } catch (_) {}
+      } else if (msg.type === 'ACCEPTED_DISCLAIMER' && !isDisclaimerAccepted()) {
+        markDisclaimerAccepted();
+        if (backdrop.classList.contains('show') && isLocked()) {
+          closeModal(true);
+        }
+      }
+    });
+  }
+
   acceptBtn.addEventListener('click', () => {
-    if (isLocked()) markDisclaimerAccepted();
+    if (isLocked()) {
+      markDisclaimerAccepted();
+      if (channel) {
+        try {
+          channel.postMessage({ type: 'ACCEPTED_DISCLAIMER' });
+        } catch (_) {}
+      }
+    }
     closeModal(true);
   });
 
@@ -1286,7 +1774,11 @@ export function setupDisclaimerModal() {
   if (shouldReopenReview) {
     openModal({ requireAcknowledge: false });
   } else if (!isDisclaimerAccepted()) {
-    openModal({ requireAcknowledge: true });
+    checkActiveTabsForDisclaimerAcceptance().then((acceptedInSiblingTab) => {
+      if (!acceptedInSiblingTab && !isDisclaimerAccepted()) {
+        openModal({ requireAcknowledge: true });
+      }
+    });
   }
 }
 

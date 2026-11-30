@@ -264,14 +264,73 @@ export function openMatchDetail(match) {
 
   const renderFormPills = (list) => {
     if (!list || list.length === 0) return `<span style="color: var(--text-dim); font-size: 11px;">-</span>`;
-    return list.map((item) => {
+    return list.map((item, idx) => {
+      const isLatest = idx === list.length - 1;
       const res = item.result || 'D';
       const resClass = res.toLowerCase();
       const oppLabel = item.opponent ? `vs ${item.opponent}` : '';
       const sc = item.score ? `(${item.score})` : '';
-      return `<span class="form-pill-mini ${resClass}" title="Pekan ${item.pekan}: ${oppLabel} ${sc}">${res}</span>`;
+      const mwTitle = isEn ? `Matchweek ${item.pekan}: ${oppLabel} ${sc}` : `Pekan ${item.pekan}: ${oppLabel} ${sc}`;
+      return `<span class="form-circle ${resClass} ${isLatest ? 'latest' : ''}" title="${mwTitle.trim()}">${res}</span>`;
     }).join('');
   };
+
+  const renderModalDualBar = (valA, valB) => {
+    const a = Math.max(0, Number(valA) || 0);
+    const b = Math.max(0, Number(valB) || 0);
+    const total = a + b;
+    const pctA = total > 0 ? Math.round((a / total) * 100) : 50;
+    const pctB = 100 - pctA;
+    return `
+      <div class="psgc-dual-bar-track">
+        <div class="psgc-dual-bar-psgc" style="width: ${pctA}%"></div>
+        <div class="psgc-dual-bar-opp" style="width: ${pctB}%"></div>
+      </div>
+    `;
+  };
+
+  const homeAvgGf = homeStanding && homeStanding.main ? (homeStanding.gf / homeStanding.main).toFixed(1) : '0.0';
+  const awayAvgGf = awayStanding && awayStanding.main ? (awayStanding.gf / awayStanding.main).toFixed(1) : '0.0';
+  const homeAvgGa = homeStanding && homeStanding.main ? (homeStanding.ga / homeStanding.main).toFixed(1) : '0.0';
+  const awayAvgGa = awayStanding && awayStanding.main ? (awayStanding.ga / awayStanding.main).toFixed(1) : '0.0';
+  const homePts = homeStanding ? homeStanding.poin : 0;
+  const awayPts = awayStanding ? awayStanding.poin : 0;
+
+  const statCompareSectionHtml = (homeStanding && awayStanding)
+    ? `
+      <div class="match-detail-section">
+        <div class="match-detail-section-title">
+          <span>${isEn ? 'Season Stats Comparison' : 'Komparasi Statistik Musim'}</span>
+        </div>
+        <div class="match-detail-card-panel match-detail-comp-panel">
+          <div class="match-detail-comp-item">
+            <div class="match-detail-comp-row">
+              <strong>${homePts}</strong>
+              <span>${isEn ? 'Total Points' : 'Total Poin'}</span>
+              <strong>${awayPts}</strong>
+            </div>
+            ${renderModalDualBar(homePts, awayPts)}
+          </div>
+          <div class="match-detail-comp-item">
+            <div class="match-detail-comp-row">
+              <strong>${homeAvgGf}</strong>
+              <span>${isEn ? 'Goals Scored / Match' : 'Gol Memasukkan / Laga'}</span>
+              <strong>${awayAvgGf}</strong>
+            </div>
+            ${renderModalDualBar(homeAvgGf, awayAvgGf)}
+          </div>
+          <div class="match-detail-comp-item">
+            <div class="match-detail-comp-row">
+              <strong>${homeAvgGa}</strong>
+              <span>${isEn ? 'Goals Conceded / Match' : 'Gol Kebobolan / Laga'}</span>
+              <strong>${awayAvgGa}</strong>
+            </div>
+            ${renderModalDualBar(homeAvgGa, awayAvgGa)}
+          </div>
+        </div>
+      </div>
+    `
+    : '';
 
   const h2hHtml = h2hMatches.length > 0
     ? h2hMatches.map((h) => {
@@ -353,15 +412,17 @@ export function openMatchDetail(match) {
         <div class="match-detail-form-grid">
           <div class="match-detail-form-col">
             <span class="match-detail-form-team-label">${match.timHome}</span>
-            <div class="match-detail-form-badges">${renderFormPills(last5Home)}</div>
+            <div class="form-badges-wrap" style="padding-top: 4px;">${renderFormPills(last5Home)}</div>
           </div>
           <div class="match-detail-form-col">
             <span class="match-detail-form-team-label">${match.timAway}</span>
-            <div class="match-detail-form-badges">${renderFormPills(last5Away)}</div>
+            <div class="form-badges-wrap" style="padding-top: 4px;">${renderFormPills(last5Away)}</div>
           </div>
         </div>
       </div>
     </div>
+
+    ${statCompareSectionHtml}
 
     <!-- Head-to-Head -->
     <div class="match-detail-section">

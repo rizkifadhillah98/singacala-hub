@@ -743,6 +743,32 @@
   gap: 5px;
 }
 
+.match-detail-comp-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.match-detail-comp-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.match-detail-comp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-muted, #94a3b8);
+}
+
+.match-detail-comp-row strong {
+  color: #ffffff;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
 .form-pill-mini {
   width: 22px;
   height: 22px;

@@ -3,7 +3,7 @@ const assert = require('assert');
 
 async function runDisclaimerTests() {
   console.log('=== TEST SUITE: OPENING DISCLAIMER MODAL ===\n');
-  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const browser = await chromium.launch({ channel: 'msedge', headless: true });
 
   const context = await browser.newContext({
     viewport: { width: 1280, height: 800 },
@@ -16,6 +16,7 @@ async function runDisclaimerTests() {
 
   try {
     await page.goto('http://localhost:3000', { waitUntil: 'networkidle' });
+    await page.waitForTimeout(250);
 
     // 1. First visit: modal visible and locked, single paragraph summary
     const isVisible = await page.locator('#disclaimer-modal-backdrop').evaluate((el) => el.classList.contains('show'));
@@ -60,6 +61,7 @@ async function runDisclaimerTests() {
     // 3. In-modal language switch (ID -> EN -> ID)
     await page.click('#disclaimer-lang-switcher .lang-segment[data-lang="en"]');
     await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(250);
     assert.strictEqual(
       await page.locator('#disclaimer-modal-backdrop').evaluate((el) => el.classList.contains('show')),
       true
@@ -71,6 +73,7 @@ async function runDisclaimerTests() {
 
     await page.click('#disclaimer-lang-switcher .lang-segment[data-lang="id"]');
     await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(250);
     assert.strictEqual((await page.locator('#disclaimer-modal-title').textContent()).trim(), 'Selamat Datang di Singacala Hub');
     assert.strictEqual((await page.locator('#btn-accept-disclaimer').textContent()).trim(), 'Mengerti & Lanjutkan');
     console.log('✓ [Test 3] In-modal ID/EN toggle works without losing modal state');
@@ -82,54 +85,85 @@ async function runDisclaimerTests() {
       await page.locator('#disclaimer-modal-backdrop').evaluate((el) => el.classList.contains('show')),
       false
     );
-    assert.strictEqual(await page.evaluate(() => localStorage.getItem('pc_disclaimer_accepted')), 'true');
+    assert.strictEqual(await page.evaluate(() => sessionStorage.getItem('pc_disclaimer_accepted')), 'true');
     assert.strictEqual(await page.evaluate(() => document.body.style.overflow), '');
-    console.log('✓ [Test 4] Accept button closes modal and saves pc_disclaimer_accepted');
+    console.log('✓ [Test 4] Accept button closes modal and saves pc_disclaimer_accepted in sessionStorage');
 
     // 5. Reload does not re-open
     await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForTimeout(250);
     assert.strictEqual(
       await page.locator('#disclaimer-modal-backdrop').evaluate((el) => el.classList.contains('show')),
       false
     );
     console.log('✓ [Test 5] Reload does not re-open disclaimer');
 
+    // 5b. Opening a new tab while Tab 1 is still open does NOT re-open disclaimer
+    const tab2 = await context.newPage();
+    await tab2.goto('http://localhost:3000', { waitUntil: 'networkidle' });
+    await tab2.waitForTimeout(250);
+    assert.strictEqual(
+      await tab2.locator('#disclaimer-modal-backdrop').evaluate((el) => el.classList.contains('show')),
+      false,
+      'New tab opened while existing tab is active must NOT show disclaimer'
+    );
+    assert.strictEqual(await tab2.evaluate(() => sessionStorage.getItem('pc_disclaimer_accepted')), 'true');
+    console.log('✓ [Test 5b] New tab while active tab is open inherits acceptance via BroadcastChannel');
+
+    // 5c. Closing ALL tabs and reopening URL MUST show disclaimer again
+    await tab2.close();
+    await page.close();
+    const tab3 = await context.newPage();
+    tab3.on('pageerror', (e) => errors.push(e.message));
+    await tab3.goto('http://localhost:3000', { waitUntil: 'networkidle' });
+    await tab3.waitForTimeout(250);
+    assert.strictEqual(
+      await tab3.locator('#disclaimer-modal-backdrop').evaluate((el) => el.classList.contains('show')),
+      true,
+      'Reopening URL after all tabs were closed MUST show disclaimer again'
+    );
+    await tab3.click('#btn-accept-disclaimer');
+    await tab3.waitForTimeout(200);
+    console.log('✓ [Test 5c] Reopening URL after closing all tabs shows disclaimer again');
+
     // 6. Footer button opens review mode + language switch + ESC close
-    await page.locator('#btn-open-disclaimer').scrollIntoViewIfNeeded();
-    await page.click('#btn-open-disclaimer');
-    await page.waitForTimeout(200);
+    await tab3.locator('#btn-open-disclaimer').scrollIntoViewIfNeeded();
+    await tab3.click('#btn-open-disclaimer');
+    await tab3.waitForTimeout(200);
     assert.strictEqual(
-      await page.locator('#disclaimer-modal-backdrop').evaluate((el) => el.classList.contains('show')),
+      await tab3.locator('#disclaimer-modal-backdrop').evaluate((el) => el.classList.contains('show')),
       true
     );
-    assert.strictEqual(await page.locator('#disclaimer-modal-backdrop').getAttribute('data-locked'), 'false');
-    assert.strictEqual(await page.locator('#btn-close-disclaimer').isVisible(), true);
-    assert.strictEqual((await page.locator('#btn-accept-disclaimer').textContent()).trim(), 'Tutup');
+    assert.strictEqual(await tab3.locator('#disclaimer-modal-backdrop').getAttribute('data-locked'), 'false');
+    assert.strictEqual(await tab3.locator('#btn-close-disclaimer').isVisible(), true);
+    assert.strictEqual((await tab3.locator('#btn-accept-disclaimer').textContent()).trim(), 'Tutup');
 
-    await page.click('#disclaimer-lang-switcher .lang-segment[data-lang="en"]');
-    await page.waitForLoadState('networkidle');
+    await tab3.click('#disclaimer-lang-switcher .lang-segment[data-lang="en"]');
+    await tab3.waitForLoadState('networkidle');
+    await tab3.waitForTimeout(200);
     assert.strictEqual(
-      await page.locator('#disclaimer-modal-backdrop').evaluate((el) => el.classList.contains('show')),
+      await tab3.locator('#disclaimer-modal-backdrop').evaluate((el) => el.classList.contains('show')),
       true
     );
-    assert.strictEqual((await page.locator('#btn-accept-disclaimer').textContent()).trim(), 'Close');
+    assert.strictEqual((await tab3.locator('#btn-accept-disclaimer').textContent()).trim(), 'Close');
 
-    await page.keyboard.press('Escape');
-    await page.waitForTimeout(200);
+    await tab3.keyboard.press('Escape');
+    await tab3.waitForTimeout(200);
     assert.strictEqual(
-      await page.locator('#disclaimer-modal-backdrop').evaluate((el) => el.classList.contains('show')),
+      await tab3.locator('#disclaimer-modal-backdrop').evaluate((el) => el.classList.contains('show')),
       false
     );
     console.log('✓ [Test 6] Footer reopen review mode, language switch, and ESC close verified');
 
     // 7. Mobile viewport check (390x844)
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.evaluate(() => localStorage.removeItem('pc_disclaimer_accepted'));
-    await page.reload({ waitUntil: 'networkidle' });
-    const box = await page.locator('.disclaimer-modal-box').boundingBox();
+    await tab3.setViewportSize({ width: 390, height: 844 });
+    await tab3.evaluate(() => sessionStorage.removeItem('pc_disclaimer_accepted'));
+    await tab3.reload({ waitUntil: 'networkidle' });
+    await tab3.waitForTimeout(250);
+    const box = await tab3.locator('.disclaimer-modal-box').boundingBox();
     assert(box && box.width <= 390 && box.height <= 844, `Mobile modal fits viewport: ${JSON.stringify(box)}`);
-    const zBackdrop = await page.locator('#disclaimer-modal-backdrop').evaluate((el) => Number(getComputedStyle(el).zIndex));
-    const zMobNav = await page.locator('#mobile-bottom-nav').evaluate((el) => Number(getComputedStyle(el).zIndex));
+    const zBackdrop = await tab3.locator('#disclaimer-modal-backdrop').evaluate((el) => Number(getComputedStyle(el).zIndex));
+    const zMobNav = await tab3.locator('#mobile-bottom-nav').evaluate((el) => Number(getComputedStyle(el).zIndex));
     assert(zBackdrop > zMobNav, `Disclaimer z-index (${zBackdrop}) must exceed mobile nav (${zMobNav})`);
     console.log(`✓ [Test 7] Mobile layout verified (${Math.round(box.width)}x${Math.round(box.height)}, z=${zBackdrop} > ${zMobNav})`);
 

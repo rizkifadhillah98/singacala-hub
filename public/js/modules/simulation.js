@@ -13,9 +13,10 @@
 // ==========================================================================
 
 import { state } from './state.js';
-import { showToast, matchClubs } from './utils.js';
+import { showToast, matchClubs, syncSlidingIndicator } from './utils.js';
 import { generateRound3Fixtures, getMatchRegulatoryReason } from './round3-regulasi.js';
 import { getLanguage, t, formatMatchDate, translateReason, translateScenarioTitle } from './i18n.js';
+import { openStoryPosterModal } from './story-poster.js';
 
 const STORAGE_KEY = 'pc_simulation_state_v2';
 
@@ -69,10 +70,140 @@ export function generateRealisticScore(homeRank = 5, awayRank = 5) {
 }
 
 /**
- * Initialize simulation state from localStorage or pristine real data
+ * Check whether a match object has an official completed full-time result.
  */
-export function initSimulationState() {
-  // 1. Capture baseline real standings
+function isMatchFT(m) {
+  return Boolean(
+    m &&
+    m.status === 'FT' &&
+    m.skorHome !== null &&
+    m.skorHome !== undefined &&
+    m.skorHome !== '' &&
+    m.skorAway !== null &&
+    m.skorAway !== undefined &&
+    m.skorAway !== ''
+  );
+}
+
+/**
+ * Compute a lightweight fingerprint of all official FT results from state.fixturesData.
+ * Used to detect when new official iLeague results arrive and auto-sync user localStorage.
+ */
+export function computeOfficialFixturesFingerprint(fixturesList = state.fixturesData) {
+  if (!Array.isArray(fixturesList)) return '';
+  const tokens = [];
+  fixturesList.forEach((w) => {
+    if (!Array.isArray(w.pertandingan)) return;
+    w.pertandingan.forEach((m) => {
+      if (isMatchFT(m)) {
+        tokens.push(`${w.pekan}:${m.grup || ''}:${m.timHome || ''}-${m.timAway || ''}:${m.skorHome}-${m.skorAway}`);
+      }
+    });
+  });
+  return tokens.join('|');
+}
+
+/**
+ * Build pristine Grup A & Grup B schedule arrays directly from official iLeague fixturesData.
+ */
+function buildBaseSimMatchesFromOfficial(fixturesList = state.fixturesData) {
+  const baseMatchesA = [];
+  const baseMatchesB = [];
+
+  (fixturesList || []).forEach((week) => {
+    const matchesA = (week.pertandingan || [])
+      .filter((m) => m.grup && m.grup.toLowerCase() === 'grup a')
+      .map((m) => ({ ...m }));
+    const matchesB = (week.pertandingan || [])
+      .filter((m) => m.grup && m.grup.toLowerCase() === 'grup b')
+      .map((m) => ({ ...m }));
+
+    baseMatchesA.push({ pekan: week.pekan, pertandingan: matchesA });
+    baseMatchesB.push({ pekan: week.pekan, pertandingan: matchesB });
+  });
+
+  return { 'Grup A': baseMatchesA, 'Grup B': baseMatchesB };
+}
+
+/**
+ * Overlay user's saved simulated predictions (for still-UPCOMING official matches)
+ * on top of the latest authoritative official iLeague base schedule.
+ * Any match that is now officially FT in iLeague ALWAYS takes precedence over old localStorage.
+ */
+export function mergeUserPredictionsOntoOfficialBase(officialBase, savedSimMatches, savedRound3Meta = null) {
+  const merged = { 'Grup A': [], 'Grup B': [] };
+  const mergedR3Meta = { 'Grup A': null, 'Grup B': null };
+
+  ['Grup A', 'Grup B'].forEach((groupName) => {
+    const officialWeeks = officialBase[groupName] || [];
+    const savedWeeks = (savedSimMatches && Array.isArray(savedSimMatches[groupName]))
+      ? savedSimMatches[groupName]
+      : [];
+
+    merged[groupName] = officialWeeks.map((offWeek) => {
+      const savedWeek = savedWeeks.find((sw) => Number(sw.pekan) === Number(offWeek.pekan));
+      const savedList = savedWeek && Array.isArray(savedWeek.pertandingan) ? savedWeek.pertandingan : [];
+
+      // If official Round 3 week has no fixtures yet, keep saved generated Round 3 tentatively
+      if (offWeek.pekan >= 19 && offWeek.pertandingan.length === 0 && savedList.length > 0) {
+        return {
+          pekan: offWeek.pekan,
+          pertandingan: savedList.map((m) => ({ ...m }))
+        };
+      }
+
+      const mergedMatches = offWeek.pertandingan.map((offMatch) => {
+        // Authoritative official FT result ALWAYS wins over old localStorage
+        if (isMatchFT(offMatch)) {
+          return { ...offMatch };
+        }
+
+        // Still UPCOMING in official data -> preserve user's saved prediction if present
+        const matchedSaved = savedList.find(
+          (sm) => matchClubs(sm.timHome, offMatch.timHome) && matchClubs(sm.timAway, offMatch.timAway)
+        );
+        if (matchedSaved && isMatchFT(matchedSaved)) {
+          return {
+            ...offMatch,
+            status: 'FT',
+            skorHome: Number(matchedSaved.skorHome),
+            skorAway: Number(matchedSaved.skorAway)
+          };
+        }
+        return { ...offMatch };
+      });
+
+      return { pekan: offWeek.pekan, pertandingan: mergedMatches };
+    });
+
+    // Validate Round 3 meta: only preserve simulated Round 3 if all Putaran 2 matches are FT
+    const isPekan18Complete = merged[groupName]
+      .filter((w) => w.pekan >= 10 && w.pekan <= 18)
+      .every((w) => w.pertandingan.length > 0 && w.pertandingan.every((m) => isMatchFT(m)));
+
+    if (isPekan18Complete && savedRound3Meta && savedRound3Meta[groupName]) {
+      mergedR3Meta[groupName] = savedRound3Meta[groupName];
+    } else if (!isPekan18Complete) {
+      // Clear any stale simulated Round 3 fixtures if official Round 3 is empty and R2 isn't complete
+      merged[groupName].forEach((w) => {
+        if (w.pekan >= 19) {
+          const officialW = officialWeeks.find((ow) => Number(ow.pekan) === Number(w.pekan));
+          if (!officialW || officialW.pertandingan.length === 0) {
+            w.pertandingan = [];
+          }
+        }
+      });
+    }
+  });
+
+  return { simMatches: merged, round3Meta: mergedR3Meta };
+}
+
+/**
+ * Sync latest official iLeague standings & fixtures into the active simulation state.
+ * Preserves user predictions on still-UPCOMING matches while updating all official FT matches.
+ */
+export function syncOfficialDataToSimulation(reRender = true) {
   if (state.standingsGroups && state.standingsGroups.length > 0) {
     state.standingsGroups.forEach((g) => {
       const gName = g.grup || 'Grup A';
@@ -80,7 +211,60 @@ export function initSimulationState() {
     });
   }
 
-  // 2. Try loading from localStorage
+  if (!state.fixturesData || state.fixturesData.length === 0) return;
+
+  const officialBase = buildBaseSimMatchesFromOfficial(state.fixturesData);
+  const { simMatches, round3Meta } = mergeUserPredictionsOntoOfficialBase(
+    officialBase,
+    simState.simMatches,
+    simState.round3Meta
+  );
+
+  simState.simMatches = simMatches;
+  simState.round3Meta = round3Meta;
+
+  // If currently selected week is now 100% FT in official data, advance to first unplayed week
+  const activeWeeks = simState.simMatches[simState.activeGroup] || [];
+  const currentWeekObj = activeWeeks.find((w) => Number(w.pekan) === Number(simState.selectedWeek));
+  if (
+    !currentWeekObj ||
+    (currentWeekObj.pertandingan.length > 0 && currentWeekObj.pertandingan.every((m) => isMatchFT(m)))
+  ) {
+    simState.selectedWeek = detectFirstUnplayedWeek(simState.activeGroup);
+  }
+
+  // Upgrade localStorage if user already had saved simulation state
+  try {
+    if (localStorage.getItem(STORAGE_KEY)) {
+      saveSimulationState();
+    }
+  } catch (_) {}
+
+  if (reRender) {
+    const simView = document.getElementById('view-simulation');
+    if (simView && simView.classList.contains('active')) {
+      renderSimulationView();
+    }
+  }
+}
+
+/**
+ * Initialize simulation state from official real data first, then overlay any saved
+ * localStorage user predictions for still-UPCOMING matches (auto-syncing new official FT results).
+ */
+export function initSimulationState() {
+  // 1. Always capture latest baseline real standings from iLeague
+  if (state.standingsGroups && state.standingsGroups.length > 0) {
+    state.standingsGroups.forEach((g) => {
+      const gName = g.grup || 'Grup A';
+      simState.baselineStandings[gName] = (g.klasemen || []).map((t) => ({ ...t }));
+    });
+  }
+
+  const officialBase = buildBaseSimMatchesFromOfficial(state.fixturesData);
+  const currentFingerprint = computeOfficialFixturesFingerprint(state.fixturesData);
+
+  // 2. Try loading saved user predictions from localStorage and merge onto fresh official base
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
@@ -92,12 +276,29 @@ export function initSimulationState() {
         Array.isArray(parsed.simMatches['Grup B'])
       ) {
         simState.activeGroup = parsed.activeGroup === 'Grup B' ? 'Grup B' : 'Grup A';
-        simState.simMatches = parsed.simMatches;
-        simState.round3Meta = {
-          'Grup A': parsed.round3Meta?.['Grup A'] || null,
-          'Grup B': parsed.round3Meta?.['Grup B'] || null
-        };
-        simState.selectedWeek = Number(parsed.selectedWeek) || detectFirstUnplayedWeek(simState.activeGroup);
+        const { simMatches, round3Meta } = mergeUserPredictionsOntoOfficialBase(
+          officialBase,
+          parsed.simMatches,
+          parsed.round3Meta || null
+        );
+        simState.simMatches = simMatches;
+        simState.round3Meta = round3Meta;
+
+        const officialUpdated = parsed.officialFingerprint !== currentFingerprint;
+        const savedWeekNum = Number(parsed.selectedWeek);
+        const savedWeekObj = (simState.simMatches[simState.activeGroup] || []).find(
+          (w) => Number(w.pekan) === savedWeekNum
+        );
+        const isSavedWeekAllFT = savedWeekObj && savedWeekObj.pertandingan.length > 0 && savedWeekObj.pertandingan.every((m) => isMatchFT(m));
+
+        simState.selectedWeek = (!savedWeekNum || (officialUpdated && isSavedWeekAllFT))
+          ? detectFirstUnplayedWeek(simState.activeGroup)
+          : savedWeekNum;
+
+        // Persist upgraded official base back to localStorage so User Z stays synced
+        if (officialUpdated) {
+          saveSimulationState();
+        }
         return;
       }
     }
@@ -105,12 +306,12 @@ export function initSimulationState() {
     console.warn('[Simulator] Gagal memuat data tersimpan:', err);
   }
 
-  // 3. Fallback: Initialize from fresh real fixturesData
+  // 3. Fallback: Initialize cleanly from fresh official real fixturesData
   resetSimulationState(false);
 }
 
 /**
- * Save simulation state to localStorage
+ * Save simulation state to localStorage along with current official fixtures fingerprint
  */
 export function saveSimulationState() {
   try {
@@ -118,7 +319,8 @@ export function saveSimulationState() {
       activeGroup: simState.activeGroup,
       selectedWeek: simState.selectedWeek,
       simMatches: simState.simMatches,
-      round3Meta: simState.round3Meta
+      round3Meta: simState.round3Meta,
+      officialFingerprint: computeOfficialFixturesFingerprint(state.fixturesData)
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   } catch (err) {
@@ -1175,11 +1377,21 @@ export function updateToolbarProgress() {
     .filter((w) => w.pekan <= 18)
     .every((w) => (w.pertandingan || []).every((m) => m.status === 'FT'));
 
+  const progressPct = Math.min(100, Math.max(0, Math.round((ftCount / Math.max(1, totalMatches || 135)) * 100)));
+
   const progressLabel = document.querySelector('.sim-progress-label');
   if (progressLabel) {
     progressLabel.innerHTML = isEn
       ? `<strong>${ftCount} / ${totalMatches || 135} Matches Completed</strong> ${isSeasonComplete ? '• 2026/27 Season Fully Completed (27 MWs)' : '• Active Simulation Mode'}`
       : `<strong>${ftCount} / ${totalMatches || 135} Pertandingan Selesai</strong> ${isSeasonComplete ? '• Musim 2026/27 Selesai Penuh (27 Pekan)' : '• Mode Simulasi Aktif'}`;
+  }
+  const progressPctEl = document.getElementById('sim-progress-pct');
+  if (progressPctEl) {
+    progressPctEl.textContent = `${progressPct}%`;
+  }
+  const progressFillEl = document.getElementById('sim-progress-bar-fill');
+  if (progressFillEl) {
+    progressFillEl.style.width = `${progressPct}%`;
   }
   const progressDot = document.querySelector('.sim-progress-dot');
   if (progressDot) {
@@ -1272,6 +1484,15 @@ export function renderSimulationView() {
 
       <!-- Header Actions (J.League Button Style) -->
       <div class="sim-header-actions">
+        <button type="button" class="sim-btn sim-btn-poster-trigger" id="btn-sim-story-poster" title="${t('poster_btn_open', {}, lang)}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="sim-icon" aria-hidden="true">
+            <rect x="5" y="2" width="14" height="20" rx="2.5" />
+            <path d="M9 7h6" />
+            <path d="M9 11h6" />
+            <path d="M9 15h4" />
+          </svg>
+          <span>${t('poster_btn_open', {}, lang)}</span>
+        </button>
         <div class="sim-btn sim-btn-group-indicator" title="${isEn ? 'Group A Simulation' : 'Simulasi Grup A'}">
           <span>Grup A</span>
         </div>
@@ -1365,6 +1586,10 @@ export function renderSimulationView() {
                 <strong>${ftCount} / ${totalMatches || 135} ${isEn ? 'Matches Completed' : 'Pertandingan Selesai'}</strong>
                 ${isSeasonComplete ? (isEn ? '• 2026/27 Season Fully Completed (27 MWs)' : '• Musim 2026/27 Selesai Penuh (27 Pekan)') : (isEn ? '• Active Simulation Mode' : '• Mode Simulasi Aktif')}
               </span>
+              <span class="sim-progress-pct" id="sim-progress-pct">${Math.min(100, Math.max(0, Math.round((ftCount / Math.max(1, totalMatches || 135)) * 100)))}%</span>
+            </div>
+            <div class="sim-progress-bar-track">
+              <div class="sim-progress-bar-fill" id="sim-progress-bar-fill" style="width: ${Math.min(100, Math.max(0, Math.round((ftCount / Math.max(1, totalMatches || 135)) * 100)))}%"></div>
             </div>
             <div class="sim-putaran-chips">
               <span class="sim-putaran-chip done">${isEn ? 'Round 1: Matchweeks 1-9 (Finished)' : 'Putaran 1: Pekan 1-9 (Selesai)'}</span>
@@ -1484,12 +1709,14 @@ export function renderSimFloatingSummaryBar() {
     simView.appendChild(floatBar);
   }
 
-  // Only display when inside simulation view on mobile (<= 768px)
+  // Only display when inside simulation view on mobile (<= 768px) AND on the Fixtures & Score Input tab
   const isMobile = window.innerWidth <= 768;
-  if (!isMobile || state.currentView !== 'simulation') {
+  if (!isMobile || state.currentView !== 'simulation' || simState.activeMobileTab !== 'fixtures') {
+    floatBar.classList.remove('is-visible');
     floatBar.style.display = 'none';
     return;
   }
+  floatBar.classList.add('is-visible');
   floatBar.style.display = 'flex';
 
   const { standings } = calculateSimStandings(simState.activeGroup, 27);
@@ -1505,10 +1732,10 @@ export function renderSimFloatingSummaryBar() {
   if (targetTeam.posisi === 1) {
     statusBadgeClass = 'promo';
     statusText = isEn ? 'Grand Final' : 'Grand Final';
-  } else if (targetTeam.posisi === 2 || targetTeam.posisi === 3) {
+  } else if (targetTeam.posisi === 2) {
     statusBadgeClass = 'promo';
     statusText = t('sim_float_playoff', {}, lang);
-  } else if (targetTeam.posisi >= 8) {
+  } else if (targetTeam.posisi >= 9) {
     statusBadgeClass = 'danger';
     statusText = t('sim_float_danger', {}, lang);
   }
@@ -1551,6 +1778,12 @@ export function renderSimFloatingSummaryBar() {
         simContainer.querySelectorAll('[data-mobile-tab]').forEach((b) => {
           b.classList.toggle('active', b.getAttribute('data-mobile-tab') === 'standings');
         });
+        const simToggle = simContainer.querySelector('.sim-mobile-view-toggle');
+        const activeSimBtn = simToggle ? simToggle.querySelector('.sim-mobile-toggle-btn.active') : null;
+        if (simToggle && activeSimBtn) {
+          syncSlidingIndicator(simToggle, activeSimBtn, 'sim-mobile-tab-slider', { animate: true });
+        }
+        renderSimFloatingSummaryBar();
       }
 
       // 2. Scroll smoothly to show the mobile toggle pills and the table card header
@@ -1699,12 +1932,14 @@ function renderStandingsRowsHtml(standings) {
           ? `<span class="penalty-tag" title="${isEn ? `Penalty deduction of ${Math.abs(team.catatanPenalti)} points` : `Sanksi pengurangan ${Math.abs(team.catatanPenalti)} poin`}">${team.catatanPenalti}</span>`
           : '';
 
-      // Form badges (last 5)
+      // Form badges (last 5) — unified circular .form-circle + .latest dot style
       const last5 = (team.form || []).slice(-5);
       const formBadges = last5
         .map(
-          (res) =>
-            `<span class="form-badge form-${res.toLowerCase()}">${res}</span>`
+          (res, mIdx) => {
+            const isLatest = mIdx === last5.length - 1;
+            return `<span class="form-circle ${res.toLowerCase()} ${isLatest ? 'latest' : ''}">${res}</span>`;
+          }
         )
         .join('');
 
@@ -1737,7 +1972,7 @@ function renderStandingsRowsHtml(standings) {
             ${team.gd > 0 ? '+' : ''}${team.gd}
           </td>
           <td class="col-form">
-            <div class="form-badges-container">
+            <div class="form-badges-wrap">
               ${formBadges || '<span class="text-muted">-</span>'}
             </div>
           </td>
@@ -1857,11 +2092,28 @@ function renderMatchCardsHtml(groupName, weekNum) {
     `;
   }
 
+  const officialWeek = (state.fixturesData || []).find((w) => Number(w.pekan) === Number(weekNum));
+  const officialList = officialWeek && Array.isArray(officialWeek.pertandingan) ? officialWeek.pertandingan : [];
+
   return weekObj.pertandingan
     .map((m, idx) => {
       const isFT = m.status === 'FT';
       const homeVal = m.skorHome !== null ? m.skorHome : '';
       const awayVal = m.skorAway !== null ? m.skorAway : '';
+
+      const officialMatch = officialList.find(
+        (om) => matchClubs(om.timHome, m.timHome) && matchClubs(om.timAway, m.timAway)
+      );
+      const isOfficialFTMatch = Boolean(officialMatch && isMatchFT(officialMatch));
+      const isPsgcMatch = /psgc/i.test(m.timHome || '') || /psgc/i.test(m.timAway || '');
+      const isLockedOfficial = isOfficialFTMatch && !isPsgcMatch;
+      const isOfficialResult = Boolean(
+        isOfficialFTMatch &&
+        isFT &&
+        Number(officialMatch.skorHome) === Number(m.skorHome) &&
+        Number(officialMatch.skorAway) === Number(m.skorAway)
+      );
+      const isPsgcWhatIfModified = isOfficialFTMatch && isPsgcMatch && !isOfficialResult;
 
       const isHomeWin = isFT && m.skorHome > m.skorAway;
       const isAwayWin = isFT && m.skorAway > m.skorHome;
@@ -1874,28 +2126,15 @@ function renderMatchCardsHtml(groupName, weekNum) {
       const homeTabIndex = idx * 2 + 1;
       const awayTabIndex = idx * 2 + 2;
 
-      return `
-        <div class="sim-match-card ${isFT ? 'match-ft' : 'match-upcoming'} ${isMatchHighlighted ? 'match-highlighted' : ''}" data-pekan="${weekNum}" data-match-index="${idx}">
-          <!-- Match Meta Bar -->
-          <div class="sim-match-header">
-            <span class="sim-match-date">${formatMatchDate(m.tanggal, lang) || (isEn ? `Matchweek ${weekNum}` : `Pekan ${weekNum}`)} • ${m.waktu || 'WIB'}</span>
-            <div class="sim-match-header-right">
-              ${m.stadion ? `<span class="sim-match-stadium">📍 ${m.stadion}</span>` : ''}
-              <span class="sim-status-badge ${isFT ? 'badge-ft' : 'badge-upcoming'}">
-                ${isFT ? (isEn ? 'FT' : 'SELESAI') : (isEn ? 'UPCOMING' : 'TERJADWAL')}
-              </span>
+      const scoreBoxHtml = isLockedOfficial
+        ? `
+            <div class="sim-score-box sim-score-locked" title="${isEn ? 'Official full-time result (locked)' : 'Hasil resmi selesai (terkunci)'}">
+              <span class="sim-score-locked-val">${homeVal}</span>
+              <span class="sim-score-divider">:</span>
+              <span class="sim-score-locked-val">${awayVal}</span>
             </div>
-          </div>
-
-          <!-- Main Teams & Score Grid -->
-          <div class="sim-match-body">
-            <!-- Home Club -->
-            <div class="sim-team-side home-side ${isHomeWin ? 'winner' : ''}">
-              <span class="sim-team-name" title="${m.timHome}">${m.timHome}</span>
-              <img src="${m.logoHome}" class="sim-match-logo" alt="${m.timHome}" onerror="this.style.opacity='0.2'">
-            </div>
-
-            <!-- Score Input Box -->
+          `
+        : `
             <div class="sim-score-box">
               <input
                 type="number"
@@ -1929,6 +2168,53 @@ function renderMatchCardsHtml(groupName, weekNum) {
                 aria-label="Skor Away ${m.timAway}"
               >
             </div>
+          `;
+
+      const footerHtml = isLockedOfficial
+        ? ''
+        : `
+          <!-- Match Quick Actions Footer -->
+          <div class="sim-match-footer">
+            <div class="sim-match-quick-buttons">
+              <button class="sim-match-btn btn-random-match" data-pekan="${weekNum}" data-idx="${idx}">
+                ${isEn ? 'Randomize' : 'Acak Skor'}
+              </button>
+              ${isPsgcWhatIfModified ? `
+                <button class="sim-match-btn btn-restore-official" data-pekan="${weekNum}" data-idx="${idx}" data-official-home="${officialMatch.skorHome}" data-official-away="${officialMatch.skorAway}">
+                  ${isEn ? 'Restore Official' : 'Kembalikan Resmi'}
+                </button>
+              ` : (!isOfficialFTMatch && isFT ? `
+                <button class="sim-match-btn btn-clear-match" data-pekan="${weekNum}" data-idx="${idx}">
+                  ${isEn ? '✕ Clear' : '✕ Hapus'}
+                </button>
+              ` : '')}
+            </div>
+            ${m.seedHome && m.seedAway ? `
+              <span class="sim-match-seed-info">Peringkat R2: #${m.seedHome} vs #${m.seedAway}</span>
+            ` : ''}
+          </div>
+        `;
+
+      return `
+        <div class="sim-match-card ${isFT ? 'match-ft' : 'match-upcoming'} ${isLockedOfficial ? 'match-official-locked' : ''} ${isMatchHighlighted ? 'match-highlighted' : ''}" data-pekan="${weekNum}" data-match-index="${idx}" ${isOfficialFTMatch && isPsgcMatch ? `data-psgc-official="true" data-official-home="${officialMatch.skorHome}" data-official-away="${officialMatch.skorAway}"` : ''}>
+          <!-- Match Meta Bar -->
+          <div class="sim-match-header">
+            <span class="sim-match-date">${formatMatchDate(m.tanggal, lang) || (isEn ? `Matchweek ${weekNum}` : `Pekan ${weekNum}`)} • ${m.waktu || 'WIB'}</span>
+            <div class="sim-match-header-right">
+              ${m.stadion ? `<span class="sim-match-stadium">📍 ${m.stadion}</span>` : ''}
+            </div>
+          </div>
+
+          <!-- Main Teams & Score Grid -->
+          <div class="sim-match-body">
+            <!-- Home Club -->
+            <div class="sim-team-side home-side ${isHomeWin ? 'winner' : ''}">
+              <span class="sim-team-name" title="${m.timHome}">${m.timHome}</span>
+              <img src="${m.logoHome}" class="sim-match-logo" alt="${m.timHome}" onerror="this.style.opacity='0.2'">
+            </div>
+
+            <!-- Score Box (Locked for non-PSGC official FT, editable otherwise) -->
+            ${scoreBoxHtml}
 
             <!-- Away Club -->
             <div class="sim-team-side away-side ${isAwayWin ? 'winner' : ''}">
@@ -1937,22 +2223,7 @@ function renderMatchCardsHtml(groupName, weekNum) {
             </div>
           </div>
 
-          <!-- Match Quick Actions Footer -->
-          <div class="sim-match-footer">
-            <div class="sim-match-quick-buttons">
-              <button class="sim-match-btn btn-random-match" data-pekan="${weekNum}" data-idx="${idx}">
-                ${isEn ? 'Randomize' : 'Acak Skor'}
-              </button>
-              ${isFT ? `
-                <button class="sim-match-btn btn-clear-match" data-pekan="${weekNum}" data-idx="${idx}">
-                  ${isEn ? '✕ Clear' : '✕ Hapus'}
-                </button>
-              ` : ''}
-            </div>
-            ${m.seedHome && m.seedAway ? `
-              <span class="sim-match-seed-info">Peringkat R2: #${m.seedHome} vs #${m.seedAway}</span>
-            ` : ''}
-          </div>
+          ${footerHtml}
         </div>
       `;
     })
@@ -1978,6 +2249,25 @@ export function attachSimulationEvents(container) {
       }
     });
   });
+
+  // 1b. Story Poster Generator Button
+  const posterBtn = container.querySelector('#btn-sim-story-poster');
+  if (posterBtn) {
+    posterBtn.addEventListener('click', () => {
+      const groupName = simState.activeGroup;
+      const { standings, isSeasonComplete } = calculateSimStandings(groupName, 27);
+      const weeks = simState.simMatches[groupName] || [];
+      let ftCount = 0;
+      let totalMatches = 0;
+      weeks.forEach((w) => {
+        (w.pertandingan || []).forEach((m) => {
+          totalMatches++;
+          if (m.status === 'FT') ftCount++;
+        });
+      });
+      openStoryPosterModal({ standings, ftCount, totalMatches, isSeasonComplete });
+    });
+  }
 
   // 2. Reset Button
   const resetBtn = container.querySelector('#btn-sim-reset');
@@ -2006,6 +2296,16 @@ export function attachSimulationEvents(container) {
   }
 
   // 4. Mobile View Toggle Buttons
+  const simToggleBar = container.querySelector('.sim-mobile-view-toggle');
+  if (simToggleBar) {
+    const initialActiveBtn = simToggleBar.querySelector('.sim-mobile-toggle-btn.active');
+    if (initialActiveBtn) {
+      requestAnimationFrame(() => {
+        syncSlidingIndicator(simToggleBar, initialActiveBtn, 'sim-mobile-tab-slider', { animate: false });
+      });
+    }
+  }
+
   container.querySelectorAll('[data-mobile-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const tab = btn.getAttribute('data-mobile-tab');
@@ -2023,6 +2323,10 @@ export function attachSimulationEvents(container) {
       container.querySelectorAll('[data-mobile-tab]').forEach((b) => {
         b.classList.toggle('active', b.getAttribute('data-mobile-tab') === tab);
       });
+      if (simToggleBar) {
+        syncSlidingIndicator(simToggleBar, btn, 'sim-mobile-tab-slider', { animate: true });
+      }
+      renderSimFloatingSummaryBar();
     });
   });
 
@@ -2139,13 +2443,6 @@ export function attachSimulationEvents(container) {
       const isFT = hVal !== '' && aVal !== '';
       parentCard.classList.toggle('match-ft', isFT);
       parentCard.classList.toggle('match-upcoming', !isFT);
-      const badge = parentCard.querySelector('.sim-status-badge');
-      if (badge) {
-        const isEn = getLanguage() === 'en';
-        badge.textContent = isFT ? (isEn ? 'FT' : 'SELESAI') : (isEn ? 'UPCOMING' : 'TERJADWAL');
-        badge.classList.toggle('badge-ft', isFT);
-        badge.classList.toggle('badge-upcoming', !isFT);
-      }
 
       // Update winner styling on team names
       const homeSide = parentCard.querySelector('.home-side');
@@ -2155,22 +2452,48 @@ export function attachSimulationEvents(container) {
       if (homeSide) homeSide.classList.toggle('winner', isFT && sH > sA);
       if (awaySide) awaySide.classList.toggle('winner', isFT && sA > sH);
 
-      // Dynamically manage Clear button
+      // Dynamically manage Clear / Restore Official button
+      const isEnLang = getLanguage() === 'en';
+      const isPsgcOfficial = parentCard.getAttribute('data-psgc-official') === 'true';
+      const offH = parentCard.getAttribute('data-official-home');
+      const offA = parentCard.getAttribute('data-official-away');
+      const matchesOfficial = isPsgcOfficial && isFT && String(sH) === String(offH) && String(sA) === String(offA);
+
       const quickBtns = parentCard.querySelector('.sim-match-quick-buttons');
       if (quickBtns) {
-        let clearBtn = quickBtns.querySelector('.btn-clear-match');
-        if (isFT && !clearBtn) {
-          clearBtn = document.createElement('button');
-          clearBtn.className = 'sim-match-btn btn-clear-match';
-          clearBtn.setAttribute('data-pekan', String(pekan));
-          clearBtn.setAttribute('data-idx', String(idx));
-          clearBtn.textContent = '✕ Hapus';
-          clearBtn.addEventListener('click', () => {
-            clearMatchScore(pekan, idx);
-          });
-          quickBtns.appendChild(clearBtn);
-        } else if (!isFT && clearBtn) {
-          clearBtn.remove();
+        if (isPsgcOfficial) {
+          let restoreBtn = quickBtns.querySelector('.btn-restore-official');
+          if (!matchesOfficial && !restoreBtn) {
+            restoreBtn = document.createElement('button');
+            restoreBtn.className = 'sim-match-btn btn-restore-official';
+            restoreBtn.setAttribute('data-pekan', String(pekan));
+            restoreBtn.setAttribute('data-idx', String(idx));
+            restoreBtn.setAttribute('data-official-home', String(offH));
+            restoreBtn.setAttribute('data-official-away', String(offA));
+            restoreBtn.textContent = isEnLang ? 'Restore Official' : 'Kembalikan Resmi';
+            restoreBtn.addEventListener('click', () => {
+              updateMatchScore(pekan, idx, offH, offA);
+              renderSimulationView();
+            });
+            quickBtns.appendChild(restoreBtn);
+          } else if (matchesOfficial && restoreBtn) {
+            restoreBtn.remove();
+          }
+        } else {
+          let clearBtn = quickBtns.querySelector('.btn-clear-match');
+          if (isFT && !clearBtn) {
+            clearBtn = document.createElement('button');
+            clearBtn.className = 'sim-match-btn btn-clear-match';
+            clearBtn.setAttribute('data-pekan', String(pekan));
+            clearBtn.setAttribute('data-idx', String(idx));
+            clearBtn.textContent = isEnLang ? '✕ Clear' : '✕ Hapus';
+            clearBtn.addEventListener('click', () => {
+              clearMatchScore(pekan, idx);
+            });
+            quickBtns.appendChild(clearBtn);
+          } else if (!isFT && clearBtn) {
+            clearBtn.remove();
+          }
         }
       }
     };
@@ -2196,6 +2519,18 @@ export function attachSimulationEvents(container) {
       const pekan = parseInt(btn.getAttribute('data-pekan'), 10);
       const idx = parseInt(btn.getAttribute('data-idx'), 10);
       clearMatchScore(pekan, idx);
+    });
+  });
+
+  // 12. Restore Official Score Button (for PSGC What-If overrides)
+  container.querySelectorAll('.btn-restore-official').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const pekan = parseInt(btn.getAttribute('data-pekan'), 10);
+      const idx = parseInt(btn.getAttribute('data-idx'), 10);
+      const offH = btn.getAttribute('data-official-home');
+      const offA = btn.getAttribute('data-official-away');
+      updateMatchScore(pekan, idx, offH, offA);
+      renderSimulationView();
     });
   });
 }

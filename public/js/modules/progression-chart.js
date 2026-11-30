@@ -3,7 +3,7 @@
 // ==========================================================================
 
 import { state } from './state.js';
-import { matchClubs } from './utils.js';
+import { matchClubs, syncSlidingIndicator } from './utils.js';
 import { getLanguage, t } from './i18n.js';
 import { renderPsgcOddsPanel } from './psgc-odds.js';
 
@@ -768,21 +768,41 @@ export function initProgressionTabs() {
 
   if (!btnTable || !btnProgression || !panelTable || !panelProgression) return;
 
-  function setSubview(mode) {
+  const subnavPills = document.querySelector('.standings-subnav-pills');
+  const subOrder = ['table', 'progression', 'psgc'];
+  let currentSubMode = 'table';
+
+  function setSubview(mode, animate = true) {
+    const prevIdx = subOrder.indexOf(currentSubMode);
+    const nextIdx = subOrder.indexOf(mode);
+    currentSubMode = mode;
+
     const tabs = [
       { id: 'table', btn: btnTable, panel: panelTable },
       { id: 'progression', btn: btnProgression, panel: panelProgression },
       { id: 'psgc', btn: btnPsgc, panel: panelPsgc }
     ];
 
+    let activeBtn = null;
     tabs.forEach(tab => {
       if (!tab.btn || !tab.panel) return;
       const isActive = tab.id === mode;
       tab.btn.classList.toggle('active', isActive);
       tab.btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      tab.panel.classList.remove('anim-slide-right', 'anim-slide-left');
       tab.panel.style.display = isActive ? 'block' : 'none';
       tab.panel.classList.toggle('active', isActive);
+      if (isActive) {
+        activeBtn = tab.btn;
+        if (animate && prevIdx !== -1 && nextIdx !== -1 && prevIdx !== nextIdx) {
+          tab.panel.classList.add(nextIdx > prevIdx ? 'anim-slide-right' : 'anim-slide-left');
+        }
+      }
     });
+
+    if (subnavPills && activeBtn) {
+      syncSlidingIndicator(subnavPills, activeBtn, 'subnav-pill-slider', { animate });
+    }
 
     if (mode === 'progression') {
       renderProgressionChart();
@@ -791,9 +811,29 @@ export function initProgressionTabs() {
     }
   }
 
-  btnTable.addEventListener('click', () => setSubview('table'));
-  btnProgression.addEventListener('click', () => setSubview('progression'));
+  requestAnimationFrame(() => {
+    if (subnavPills) {
+      const activeBtn = subnavPills.querySelector('.subnav-pill-btn.active') || btnTable;
+      syncSlidingIndicator(subnavPills, activeBtn, 'subnav-pill-slider', { animate: false });
+    }
+  });
+
+  btnTable.addEventListener('click', () => setSubview('table', true));
+  btnProgression.addEventListener('click', () => setSubview('progression', true));
   if (btnPsgc) {
-    btnPsgc.addEventListener('click', () => setSubview('psgc'));
+    btnPsgc.addEventListener('click', () => setSubview('psgc', true));
+  }
+}
+
+/**
+ * Switch to Progression subview and highlight a specific club
+ */
+export function focusClubInProgression(clubName) {
+  selectedClubHighlight = clubName || null;
+  const btnProgression = document.getElementById('btn-subview-progression');
+  if (btnProgression) {
+    btnProgression.click();
+  } else {
+    renderProgressionChart();
   }
 }
