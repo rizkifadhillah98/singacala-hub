@@ -2306,6 +2306,83 @@ export function renderPsgcOddsPanel() {
         : t('psgc_show_all_fixtures', { count }, lang);
     });
   }
+
+  // Snappy rolling count-up numbers & progress bar sweep (desktop + mobile)
+  animatePsgcOddsMetrics(container);
+}
+
+/**
+ * Animate numeric KPIs, probability percentages, and progress bars
+ * with a snappy ~260ms ease-out count-up (respects prefers-reduced-motion).
+ */
+function animatePsgcOddsMetrics(container) {
+  if (!container || typeof window === 'undefined') return;
+  const reduced =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) return;
+
+  // 1. Animate flat progress bars from 0% -> target width
+  const bars = container.querySelectorAll('.psgc-flat-bar-fill');
+  bars.forEach((bar) => {
+    const targetWidth = bar.style.width;
+    if (!targetWidth || targetWidth === '0%') return;
+    bar.style.transition = 'none';
+    bar.style.width = '0%';
+    void bar.offsetWidth;
+    requestAnimationFrame(() => {
+      bar.style.transition = 'width 0.42s cubic-bezier(0.22, 1, 0.36, 1)';
+      bar.style.width = targetWidth;
+    });
+  });
+
+  // 2. Rolling count-up for Hero KPI values & Probability Matrix percentages
+  const numberEls = container.querySelectorAll('.psgc-stat-value, .psgc-prob-val');
+  const duration = 260;
+  const startTime = performance.now();
+
+  const items = [];
+  numberEls.forEach((el) => {
+    const raw = (el.textContent || '').trim();
+    const match = raw.match(/^([^0-9+-]*)([+-]?\d+(?:\.\d+)?)(.*)$/);
+    if (!match) return;
+    const prefix = match[1];
+    const numStr = match[2];
+    const suffix = match[3];
+    const target = parseFloat(numStr);
+    if (isNaN(target) || target === 0) return;
+    const hasPlus = numStr.startsWith('+');
+    const decimals = numStr.includes('.') ? numStr.split('.')[1].length : 0;
+    items.push({ el, prefix, suffix, target, hasPlus, decimals, finalText: raw });
+  });
+
+  if (items.length === 0) return;
+
+  function step(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(1, elapsed / duration);
+    // Ease-out cubic
+    const eased = 1 - Math.pow(1 - progress, 3);
+
+    items.forEach((item) => {
+      if (progress >= 1) {
+        item.el.textContent = item.finalText;
+        return;
+      }
+      const current = item.target * eased;
+      const formatted =
+        item.decimals > 0
+          ? current.toFixed(item.decimals)
+          : String(Math.round(current));
+      const sign = item.hasPlus && current > 0 ? '+' : '';
+      item.el.textContent = `${item.prefix}${sign}${formatted}${item.suffix}`;
+    });
+
+    if (progress < 1) {
+      requestAnimationFrame(step);
+    }
+  }
+
+  requestAnimationFrame(step);
 }
 
 // Make accessible to other modules and global scripts

@@ -830,3 +830,337 @@
   border: 1px solid #2e3646;
   border-radius: 4px;
 }
+
+
+/* ==========================================================================
+   FIXTURES LIVE KICK-OFF COUNTDOWN BANNER & ADD TO CALENDAR ACTIONS
+   ========================================================================== */
+
+.fixtures-countdown-banner {
+  margin-bottom: 1.35rem;
+}
+
+.fixtures-cd-inner {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1rem 1.25rem;
+  background: linear-gradient(135deg, rgba(17, 21, 30, 0.96) 0%, rgba(12, 15, 22, 0.98) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 3px solid var(--color-green, #00e676);
+  border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+}
+
+.fixtures-cd-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+  min-width: 0;
+}
+
+.fixtures-cd-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.fixtures-cd-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #00e676;
+  background: rgba(0, 230, 118, 0.1);
+  border: 1px solid rgba(0, 230, 118, 0.24);
+  padding: 0.18rem 0.52rem;
+  border-radius: 999px;
+}
+
+.fixtures-cd-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #00e676;
+  box-shadow: 0 0 8px rgba(0, 230, 118, 0.8);
+}
+
+.fixtures-cd-chip {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  background: #171c26;
+  border: 1px solid #262d3d;
+  padding: 0.16rem 0.48rem;
+  border-radius: 6px;
+}
+
+.fixtures-cd-chip.home {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.1);
+  border-color: rgba(56, 189, 248, 0.25);
+}
+
+.fixtures-cd-chip.away {
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.1);
+  border-color: rgba(245, 158, 11, 0.25);
+}
+
+.fixtures-cd-matchup {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.fixtures-cd-team {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.fixtures-cd-team.is-psgc {
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.fixtures-cd-logo {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.fixtures-cd-vs {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #64748b;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 0.1rem 0.34rem;
+  border-radius: 4px;
+}
+
+.fixtures-cd-meta {
+  font-size: 0.76rem;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+
+.fixtures-cd-timer {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.75rem;
+  background: #0a0d13;
+  border: 1px solid #202636;
+  border-radius: 12px;
+}
+
+.cd-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 40px;
+}
+
+.cd-unit strong {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.cd-unit span {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.cd-sep {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #334155;
+  transform: translateY(-6px);
+}
+
+.cd-matchday-pill {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #00e676;
+  padding: 0.3rem 0.65rem;
+}
+
+.fixtures-cd-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.fixtures-cd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 999px;
+  font-family: var(--font-main);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.fixtures-cd-btn svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.fixtures-cd-btn:active {
+  transform: scale(0.96);
+}
+
+.fixtures-cd-btn.secondary {
+  background: #161b25;
+  color: #e2e8f0;
+  border: 1px solid #2b3345;
+}
+
+.fixtures-cd-btn.secondary:hover {
+  background: #1f2634;
+  border-color: #414d66;
+  color: #ffffff;
+}
+
+.fixtures-cd-btn.primary {
+  background: #ffffff;
+  color: #08090b;
+  border: 1px solid #ffffff;
+}
+
+.fixtures-cd-btn.primary:hover {
+  background: #e2e8f0;
+  border-color: #e2e8f0;
+}
+
+/* Match Detail Modal: Add to Calendar Action Bar */
+.match-detail-cal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.match-detail-cal-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48rem;
+  padding: 0.66rem 0.9rem;
+  border-radius: 10px;
+  font-family: var(--font-main);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.match-detail-cal-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.match-detail-cal-btn:active {
+  transform: scale(0.97);
+}
+
+.match-detail-cal-btn.google {
+  background: #161c27;
+  color: #f1f5f9;
+  border: 1px solid #2d364a;
+}
+
+.match-detail-cal-btn.google:hover {
+  background: #1f2737;
+  border-color: #475569;
+  color: #ffffff;
+}
+
+.match-detail-cal-btn.ics {
+  background: #ffffff;
+  color: #08090b;
+  border: 1px solid #ffffff;
+}
+
+.match-detail-cal-btn.ics:hover {
+  background: #e2e8f0;
+  border-color: #e2e8f0;
+}
+
+@media (max-width: 1024px) {
+  .fixtures-cd-inner {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+  }
+
+  .fixtures-cd-timer {
+    justify-content: center;
+  }
+
+  .fixtures-cd-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .fixtures-cd-inner {
+    padding: 0.9rem 1rem;
+    gap: 0.8rem;
+  }
+
+  .fixtures-cd-team {
+    font-size: 0.82rem;
+  }
+
+  .cd-unit {
+    min-width: 44px;
+  }
+
+  .cd-unit strong {
+    font-size: 1.12rem;
+  }
+
+  .fixtures-cd-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .fixtures-cd-actions .fixtures-cd-btn.primary {
+    grid-column: 1 / -1;
+  }
+
+  .match-detail-cal-actions {
+    grid-template-columns: 1fr;
+  }
+}

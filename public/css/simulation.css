@@ -2479,3 +2479,149 @@
     transition: none !important;
   }
 }
+
+
+/* ==========================================================================
+   LIVE MOTION: FLIP REORDER FLASH, DELTA PILLS, POINTS POP & MOBILE BAR PULSE
+   ========================================================================== */
+
+@keyframes simRowFlashUp {
+  0% {
+    background-color: rgba(0, 230, 118, 0.24);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@keyframes simRowFlashDown {
+  0% {
+    background-color: rgba(239, 68, 68, 0.22);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@keyframes simPtsPop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.24);
+    color: #00e676;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes simDeltaPillIn {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.85);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes simFloatPulseUp {
+  0% {
+    box-shadow: 0 0 0 0 rgba(0, 230, 118, 0.48), 0 10px 28px rgba(0, 0, 0, 0.55);
+    border-color: rgba(0, 230, 118, 0.65);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgba(0, 230, 118, 0), 0 10px 28px rgba(0, 0, 0, 0.55);
+  }
+}
+
+@keyframes simFloatPulseDown {
+  0% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45), 0 10px 28px rgba(0, 0, 0, 0.55);
+    border-color: rgba(239, 68, 68, 0.65);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgba(239, 68, 68, 0), 0 10px 28px rgba(0, 0, 0, 0.55);
+  }
+}
+
+@keyframes simFloatPulsePts {
+  0% {
+    border-color: rgba(255, 255, 255, 0.45);
+  }
+  100% {
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+}
+
+.sim-row-flash-up {
+  animation: simRowFlashUp 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sim-row-flash-down {
+  animation: simRowFlashDown 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sim-pts-pop {
+  display: inline-block;
+  animation: simPtsPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sim-live-delta-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1;
+  padding: 0.14rem 0.32rem;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+  margin-left: 3px;
+  animation: simDeltaPillIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.sim-live-delta-pill.up {
+  color: #00e676;
+  background: rgba(0, 230, 118, 0.16);
+  border: 1px solid rgba(0, 230, 118, 0.35);
+}
+
+.sim-live-delta-pill.down {
+  color: #f87171;
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.sim-live-delta-pill.fade-out {
+  opacity: 0;
+  transform: translateY(-3px) scale(0.88);
+}
+
+.sim-floating-summary.sim-float-pulse-up {
+  animation: simFloatPulseUp 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sim-floating-summary.sim-float-pulse-down {
+  animation: simFloatPulseDown 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sim-floating-summary.sim-float-pulse-pts {
+  animation: simFloatPulsePts 0.65s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sim-row-flash-up,
+  .sim-row-flash-down,
+  .sim-pts-pop,
+  .sim-live-delta-pill,
+  .sim-floating-summary.sim-float-pulse-up,
+  .sim-floating-summary.sim-float-pulse-down,
+  .sim-floating-summary.sim-float-pulse-pts {
+    animation: none !important;
+    transition: none !important;
+  }
+}

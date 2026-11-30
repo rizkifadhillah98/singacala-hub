@@ -1446,6 +1446,10 @@ export function renderSimulationView() {
   const container = document.getElementById('view-simulation');
   if (!container) return;
 
+  // Capture existing standings row positions before full re-render for smooth FLIP glide
+  const existingTbody = document.getElementById('sim-table-body');
+  const prevSimRects = captureRowRects(existingTbody);
+
   const groupName = simState.activeGroup;
   const r3Meta = simState.round3Meta[groupName];
   const { standings, isSeasonComplete } = calculateSimStandings(groupName, 27);
@@ -1667,17 +1671,158 @@ export function renderSimulationView() {
   `;
 
   attachSimulationEvents(container);
+
+  const newTbody = document.getElementById('sim-table-body');
+  if (newTbody) {
+    const freshDeltas = computeAndStoreSimDeltas(standings);
+    applyStandingsMotionEffects(newTbody, prevSimRects, freshDeltas);
+  }
+
   renderSimFloatingSummaryBar();
 }
 
 /**
- * Render only the standings tbody to avoid flickering on score input
+ * Render only the standings tbody with smooth FLIP row reordering,
+ * rank-change flash, temporary delta pills (▲2 / ▼1), and points pop.
  */
+let lastSimSnapshot = null;
+let pendingSimDeltas = {};
+let lastFloatPsgcState = null;
+
+function prefersReducedMotion() {
+  return (
+    typeof window !== 'undefined' &&
+    window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+function captureRowRects(tbody) {
+  const rects = {};
+  if (!tbody) return rects;
+  tbody.querySelectorAll('tr[data-club]').forEach((row) => {
+    const rect = row.getBoundingClientRect();
+    if (rect.height > 0) {
+      rects[row.getAttribute('data-club')] = rect.top;
+    }
+  });
+  return rects;
+}
+
+function computeAndStoreSimDeltas(standings) {
+  const now = Date.now();
+  const nextSnapshot = {};
+  const freshDeltas = {};
+
+  standings.forEach((team, idx) => {
+    const pos = team.posisi || idx + 1;
+    nextSnapshot[team.klub] = { pos, poin: team.poin };
+
+    if (lastSimSnapshot && lastSimSnapshot[team.klub]) {
+      const prev = lastSimSnapshot[team.klub];
+      const posDelta = prev.pos - pos; // > 0 means moved UP
+      const ptsDelta = team.poin - prev.poin;
+      if (posDelta !== 0 || ptsDelta !== 0) {
+        freshDeltas[team.klub] = {
+          posDelta,
+          ptsDelta,
+          expiresAt: now + 2600,
+        };
+      }
+    }
+  });
+
+  lastSimSnapshot = nextSnapshot;
+
+  // Merge fresh deltas & prune expired ones
+  Object.keys(pendingSimDeltas).forEach((club) => {
+    if (pendingSimDeltas[club].expiresAt <= now) {
+      delete pendingSimDeltas[club];
+    }
+  });
+  Object.assign(pendingSimDeltas, freshDeltas);
+
+  return freshDeltas;
+}
+
+function applyStandingsMotionEffects(tbody, firstRects, deltasToAnimate) {
+  if (!tbody) return;
+  const reduced = prefersReducedMotion();
+  const rows = tbody.querySelectorAll('tr[data-club]');
+  const now = Date.now();
+
+  rows.forEach((row) => {
+    const club = row.getAttribute('data-club');
+    const deltaInfo =
+      (deltasToAnimate && deltasToAnimate[club]) ||
+      (pendingSimDeltas[club] && pendingSimDeltas[club].expiresAt > now ? pendingSimDeltas[club] : null);
+
+    // 1. FLIP Vertical Glide (Snappy ~350ms Apple Sports / FotMob feel)
+    if (!reduced && firstRects && firstRects[club] !== undefined) {
+      const lastTop = row.getBoundingClientRect().top;
+      const deltaY = firstRects[club] - lastTop;
+      if (Math.abs(deltaY) > 1) {
+        row.style.transition = 'none';
+        row.style.transform = `translate3d(0, ${deltaY}px, 0)`;
+        row.style.willChange = 'transform';
+        // Force layout reflow
+        void row.offsetHeight;
+        requestAnimationFrame(() => {
+          row.style.transition = 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
+          row.style.transform = 'translate3d(0, 0, 0)';
+          setTimeout(() => {
+            row.style.transition = '';
+            row.style.transform = '';
+            row.style.willChange = '';
+          }, 380);
+        });
+      }
+    }
+
+    if (!deltaInfo) return;
+
+    // 2. Row flash & temporary floating delta pill (▲2 / ▼1)
+    if (deltaInfo.posDelta !== 0) {
+      const isUp = deltaInfo.posDelta > 0;
+      row.classList.add(isUp ? 'sim-row-flash-up' : 'sim-row-flash-down');
+
+      const posWrap = row.querySelector('.pos-cell-wrap');
+      if (posWrap && !posWrap.querySelector('.sim-live-delta-pill')) {
+        const pill = document.createElement('span');
+        pill.className = `sim-live-delta-pill ${isUp ? 'up' : 'down'}`;
+        pill.textContent = `${isUp ? '▲' : '▼'}${Math.abs(deltaInfo.posDelta)}`;
+        posWrap.appendChild(pill);
+
+        setTimeout(() => {
+          pill.classList.add('fade-out');
+          setTimeout(() => pill.remove(), 300);
+        }, 2300);
+      }
+
+      setTimeout(() => {
+        row.classList.remove('sim-row-flash-up', 'sim-row-flash-down');
+      }, 1200);
+    }
+
+    // 3. Points cell pop animation
+    if (deltaInfo.ptsDelta !== 0) {
+      const ptsCell = row.querySelector('td.text-accent');
+      if (ptsCell) {
+        ptsCell.classList.add('sim-pts-pop');
+        setTimeout(() => ptsCell.classList.remove('sim-pts-pop'), 420);
+      }
+    }
+  });
+}
+
 export function renderStandingsOnly() {
   const tbody = document.getElementById('sim-table-body');
   if (!tbody) return;
+  const firstRects = captureRowRects(tbody);
   const { standings } = calculateSimStandings(simState.activeGroup, 27);
+  const freshDeltas = computeAndStoreSimDeltas(standings);
   tbody.innerHTML = renderStandingsRowsHtml(standings);
+  applyStandingsMotionEffects(tbody, firstRects, freshDeltas);
   renderSimFloatingSummaryBar();
 }
 
@@ -1726,6 +1871,20 @@ export function renderSimFloatingSummaryBar() {
   const lang = getLanguage();
   const isEn = lang === 'en';
 
+  // Detect live PSGC rank/points changes for snappy mobile floating bar pulse
+  let floatDeltaPos = 0;
+  let floatPtsChanged = false;
+  if (lastFloatPsgcState) {
+    floatDeltaPos = lastFloatPsgcState.pos - targetTeam.posisi;
+    floatPtsChanged = lastFloatPsgcState.poin !== targetTeam.poin;
+  }
+  lastFloatPsgcState = { pos: targetTeam.posisi, poin: targetTeam.poin };
+
+  const floatDeltaHtml =
+    floatDeltaPos !== 0
+      ? `<span class="sim-live-delta-pill ${floatDeltaPos > 0 ? 'up' : 'down'}">${floatDeltaPos > 0 ? '▲' : '▼'}${Math.abs(floatDeltaPos)}</span>`
+      : '';
+
   let statusBadgeClass = 'safe';
   let statusText = t('sim_float_safe', {}, lang);
 
@@ -1746,9 +1905,10 @@ export function renderSimFloatingSummaryBar() {
       <div class="sim-float-info">
         <span class="sim-float-team-name">${targetTeam.klub}</span>
         <div class="sim-float-stat-line">
-          <span>#${targetTeam.posisi}</span>
+          <span class="${floatDeltaPos !== 0 ? 'sim-pts-pop' : ''}">#${targetTeam.posisi}</span>
+          ${floatDeltaHtml}
           <span>•</span>
-          <span>${targetTeam.poin} ${isEn ? 'Pts' : 'Poin'}</span>
+          <span class="${floatPtsChanged ? 'sim-pts-pop' : ''}">${targetTeam.poin} ${isEn ? 'Pts' : 'Poin'}</span>
           <span class="sim-float-rank-badge ${statusBadgeClass}">${statusText}</span>
         </div>
       </div>
@@ -1759,6 +1919,14 @@ export function renderSimFloatingSummaryBar() {
       </button>
     </div>
   `;
+
+  if (floatDeltaPos !== 0 || floatPtsChanged) {
+    const pulseCls = floatDeltaPos > 0 ? 'sim-float-pulse-up' : floatDeltaPos < 0 ? 'sim-float-pulse-down' : 'sim-float-pulse-pts';
+    floatBar.classList.remove('sim-float-pulse-up', 'sim-float-pulse-down', 'sim-float-pulse-pts');
+    void floatBar.offsetWidth;
+    floatBar.classList.add(pulseCls);
+    setTimeout(() => floatBar.classList.remove(pulseCls), 900);
+  }
 
   const scrollBtn = floatBar.querySelector('#btn-sim-float-scroll');
   if (scrollBtn) {

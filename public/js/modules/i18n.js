@@ -441,7 +441,23 @@ export const translations = {
     poster_toast_downloaded: 'Gambar PNG 1080×1920 berhasil diunduh ke perangkat Anda.',
     poster_toast_share_fallback: 'Gunakan tombol Unduh PNG untuk menyimpan lalu bagikan manual.',
     poster_share_title: 'Prediksi Klasemen Akhir 2026/27 — Singacala Hub',
-    poster_share_text: 'Ini prediksi klasemen akhir Grup A musim 2026/27 versi saya di Singacala Hub!'
+    poster_share_text: 'Ini prediksi klasemen akhir Grup A musim 2026/27 versi saya di Singacala Hub!',
+
+    // Fixtures Live Countdown & Add to Calendar (.ics + Google Calendar)
+    cd_badge_label: 'HITUNG MUNDUR LAGA PSGC',
+    cd_live_now: 'HARI PERTANDINGAN',
+    cd_unit_days: 'Hari',
+    cd_unit_hours: 'Jam',
+    cd_unit_mins: 'Menit',
+    cd_unit_secs: 'Detik',
+    cd_btn_detail: 'Detail Laga',
+    cal_section_title: 'Pengingat Jadwal Pertandingan',
+    cal_btn_google: 'Google Calendar',
+    cal_btn_ics: 'Unduh .ics',
+    cal_ics_short: 'Kalender (.ics)',
+    cal_toast_title: 'Pengingat Tersimpan',
+    cal_toast_ics_msg: 'File kalender .ics (dengan pengingat 30 menit sebelum kick-off) berhasil diunduh.',
+    cal_alarm_desc: 'Pengingat 30 menit sebelum sepak mula — Singacala Hub'
   },
   en: {
     // Header Navigation
@@ -859,7 +875,23 @@ export const translations = {
     poster_toast_downloaded: '1080×1920 PNG image has been downloaded to your device.',
     poster_toast_share_fallback: 'Use Download PNG to save and share manually.',
     poster_share_title: '2026/27 Final Standings Prediction — Singacala Hub',
-    poster_share_text: 'Here is my Group A 2026/27 final standings prediction from Singacala Hub!'
+    poster_share_text: 'Here is my Group A 2026/27 final standings prediction from Singacala Hub!',
+
+    // Fixtures Live Countdown & Add to Calendar (.ics + Google Calendar)
+    cd_badge_label: 'PSGC KICK-OFF COUNTDOWN',
+    cd_live_now: 'MATCHDAY',
+    cd_unit_days: 'Days',
+    cd_unit_hours: 'Hrs',
+    cd_unit_mins: 'Min',
+    cd_unit_secs: 'Sec',
+    cd_btn_detail: 'Match Detail',
+    cal_section_title: 'Match Schedule Reminder',
+    cal_btn_google: 'Google Calendar',
+    cal_btn_ics: 'Download .ics',
+    cal_ics_short: 'Calendar (.ics)',
+    cal_toast_title: 'Reminder Saved',
+    cal_toast_ics_msg: 'Calendar .ics file (with a 30-minute pre-kick-off reminder) has been downloaded.',
+    cal_alarm_desc: '30-minute kick-off reminder — Singacala Hub'
   }
 };
 
