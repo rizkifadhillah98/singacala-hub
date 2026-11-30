@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1a1f2b" />
+      <stop offset="100%" stop-color="#090b10" />
+    </linearGradient>
+    <linearGradient id="maneGrad" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="55%" stop-color="#e2e8f0" />
+      <stop offset="100%" stop-color="#94a3b8" />
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="20" y1="24" x2="44" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fbbf24" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+  </defs>
+  <!-- Dark Chrome Circular Emblem Base -->
+  <circle cx="32" cy="32" r="30" fill="url(#bgGrad)" stroke="#334155" stroke-width="2.5" />
+  <!-- Fierce Spiked Lion Mane Crown -->
+  <path d="M32 7 L37 14 L46 10 L45 19 L54 20 L49 28 L55 36 L47 41 L49 50 L40 49 L32 57 L24 49 L15 50 L17 41 L9 36 L15 28 L10 20 L19 19 L18 10 L27 14 Z"
+        fill="url(#maneGrad)" />
+  <!-- Inner Fierce Face Mask -->
+  <path d="M32 15 L42 21 L44 33 L39 45 L32 50 L25 45 L20 33 L22 21 Z" fill="#0d1017" />
+  <!-- Forehead Crown Ridge -->
+  <path d="M32 17 L36 23 L32 27 L28 23 Z" fill="#ffffff" />
+  <!-- Fierce Angled Eyes (Amber Gold Glow) -->
+  <path d="M22 27 L29 30 L27 32 L22 30 Z" fill="url(#accentGrad)" />
+  <path d="M42 27 L35 30 L37 32 L42 30 Z" fill="url(#accentGrad)" />
+  <!-- Cheekbones / Whisker Slashes -->
+  <path d="M21 34 L27 36 L25 38 L21 36 Z" fill="#cbd5e1" opacity="0.85" />
+  <path d="M43 34 L37 36 L39 38 L43 36 Z" fill="#cbd5e1" opacity="0.85" />
+  <!-- Nose Bridge & Snout -->
+  <path d="M32 29 L35 35 L32 37 L29 35 Z" fill="#ffffff" />
+  <!-- Roaring Jaw & Fangs -->
+  <path d="M26 40 L32 38 L38 40 L36 45 L32 47 L28 45 Z" fill="#ffffff" />
+  <path d="M28.5 40.5 L30 44 L31.2 41 L32.8 41 L34 44 L35.5 40.5 L34.5 44.5 L32 46 L29.5 44.5 Z" fill="#0d1017" />
+</svg>
