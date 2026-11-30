@@ -17,10 +17,10 @@
         "gd": 11,
         "poin": 26,
         "form": [
-          "W",
           "D",
           "W",
           "D",
+          "W",
           "W"
         ]
       },
@@ -61,9 +61,9 @@
         "form": [
           "W",
           "W",
-          "W",
           "D",
-          "L"
+          "L",
+          "D"
         ]
       },
       {
@@ -221,6 +221,27 @@
     "klasemen": [
       {
         "posisi": 1,
+        "klub": "KENDAL TORNADO FC",
+        "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/2408179.png",
+        "catatanPenalti": -1,
+        "main": 11,
+        "menang": 7,
+        "seri": 4,
+        "kalah": 0,
+        "gf": 27,
+        "ga": 5,
+        "gd": 22,
+        "poin": 24,
+        "form": [
+          "W",
+          "W",
+          "W",
+          "D",
+          "D"
+        ]
+      },
+      {
+        "posisi": 2,
         "klub": "PS BARITO PUTERA",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/133.png",
         "catatanPenalti": 0,
@@ -241,7 +262,7 @@
         ]
       },
       {
-        "posisi": 2,
+        "posisi": 3,
         "klub": "PERSELA LAMONGAN",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/31.png",
         "catatanPenalti": -1,
@@ -259,27 +280,6 @@
           "L",
           "W",
           "D"
-        ]
-      },
-      {
-        "posisi": 3,
-        "klub": "KENDAL TORNADO FC",
-        "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/2408179.png",
-        "catatanPenalti": -1,
-        "main": 10,
-        "menang": 6,
-        "seri": 4,
-        "kalah": 0,
-        "gf": 26,
-        "ga": 5,
-        "gd": 21,
-        "poin": 21,
-        "form": [
-          "W",
-          "W",
-          "D",
-          "D",
-          "W"
         ]
       },
       {
@@ -392,19 +392,19 @@
         "klub": "PERSIBA",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/41.png",
         "catatanPenalti": -4,
-        "main": 10,
+        "main": 11,
         "menang": 2,
         "seri": 0,
-        "kalah": 8,
+        "kalah": 9,
         "gf": 8,
-        "ga": 20,
-        "gd": -12,
+        "ga": 21,
+        "gd": -13,
         "poin": 2,
         "form": [
           "L",
-          "W",
-          "W",
           "L",
+          "W",
+          "W",
           "L"
         ]
       },
