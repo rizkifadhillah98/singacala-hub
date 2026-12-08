@@ -371,20 +371,20 @@
         "klub": "PERSIS SOLO",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/67.png",
         "catatanPenalti": 0,
-        "main": 11,
-        "menang": 1,
+        "main": 12,
+        "menang": 2,
         "seri": 6,
         "kalah": 4,
-        "gf": 17,
-        "ga": 16,
-        "gd": 1,
-        "poin": 9,
+        "gf": 20,
+        "ga": 18,
+        "gd": 2,
+        "poin": 12,
         "form": [
+          "W",
           "D",
           "D",
           "L",
-          "L",
-          "D"
+          "L"
         ]
       },
       {
@@ -392,20 +392,20 @@
         "klub": "PERSIBA BALIKPAPAN",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/41.png",
         "catatanPenalti": -4,
-        "main": 11,
+        "main": 12,
         "menang": 2,
         "seri": 0,
-        "kalah": 9,
-        "gf": 8,
-        "ga": 21,
-        "gd": -13,
+        "kalah": 10,
+        "gf": 10,
+        "ga": 24,
+        "gd": -14,
         "poin": 2,
         "form": [
           "L",
           "L",
+          "L",
           "W",
-          "W",
-          "L"
+          "W"
         ]
       },
       {
