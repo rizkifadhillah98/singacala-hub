@@ -68,6 +68,27 @@
       },
       {
         "posisi": 4,
+        "klub": "SEMEN PADANG FC",
+        "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/5.png",
+        "catatanPenalti": -1,
+        "main": 14,
+        "menang": 6,
+        "seri": 4,
+        "kalah": 4,
+        "gf": 16,
+        "ga": 13,
+        "gd": 3,
+        "poin": 21,
+        "form": [
+          "W",
+          "L",
+          "W",
+          "D",
+          "L"
+        ]
+      },
+      {
+        "posisi": 5,
         "klub": "SUMSEL UNITED",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/2409089.png",
         "catatanPenalti": -1,
@@ -88,7 +109,7 @@
         ]
       },
       {
-        "posisi": 5,
+        "posisi": 6,
         "klub": "PERSIKAD",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/2208194.png",
         "catatanPenalti": 0,
@@ -106,27 +127,6 @@
           "L",
           "W",
           "W"
-        ]
-      },
-      {
-        "posisi": 6,
-        "klub": "SEMEN PADANG FC",
-        "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/5.png",
-        "catatanPenalti": -1,
-        "main": 13,
-        "menang": 5,
-        "seri": 4,
-        "kalah": 4,
-        "gf": 14,
-        "ga": 12,
-        "gd": 2,
-        "poin": 18,
-        "form": [
-          "L",
-          "W",
-          "D",
-          "L",
-          "D"
         ]
       },
       {
@@ -155,18 +155,18 @@
         "klub": "PSGC Ciamis",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/204.png",
         "catatanPenalti": 0,
-        "main": 13,
+        "main": 14,
         "menang": 3,
         "seri": 1,
-        "kalah": 9,
-        "gf": 11,
-        "ga": 23,
-        "gd": -12,
+        "kalah": 10,
+        "gf": 12,
+        "ga": 25,
+        "gd": -13,
         "poin": 10,
         "form": [
           "L",
-          "W",
           "L",
+          "W",
           "L",
           "L"
         ]
@@ -242,6 +242,27 @@
       },
       {
         "posisi": 2,
+        "klub": "RANS Nusantara FC",
+        "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/217.png",
+        "catatanPenalti": 0,
+        "main": 14,
+        "menang": 7,
+        "seri": 4,
+        "kalah": 3,
+        "gf": 30,
+        "ga": 23,
+        "gd": 7,
+        "poin": 25,
+        "form": [
+          "W",
+          "L",
+          "W",
+          "L",
+          "W"
+        ]
+      },
+      {
+        "posisi": 3,
         "klub": "PS BARITO PUTERA",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/133.png",
         "catatanPenalti": 0,
@@ -262,7 +283,7 @@
         ]
       },
       {
-        "posisi": 3,
+        "posisi": 4,
         "klub": "PERSELA LAMONGAN",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/31.png",
         "catatanPenalti": -1,
@@ -280,27 +301,6 @@
           "W",
           "W",
           "L"
-        ]
-      },
-      {
-        "posisi": 4,
-        "klub": "RANS Nusantara FC",
-        "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/217.png",
-        "catatanPenalti": 0,
-        "main": 13,
-        "menang": 6,
-        "seri": 4,
-        "kalah": 3,
-        "gf": 27,
-        "ga": 22,
-        "gd": 5,
-        "poin": 22,
-        "form": [
-          "L",
-          "W",
-          "L",
-          "W",
-          "D"
         ]
       },
       {
@@ -371,20 +371,20 @@
         "klub": "PERSIS SOLO",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/67.png",
         "catatanPenalti": 0,
-        "main": 13,
+        "main": 14,
         "menang": 2,
         "seri": 7,
-        "kalah": 4,
-        "gf": 21,
-        "ga": 19,
-        "gd": 2,
+        "kalah": 5,
+        "gf": 22,
+        "ga": 22,
+        "gd": 0,
         "poin": 13,
         "form": [
+          "L",
           "D",
           "W",
           "D",
-          "D",
-          "L"
+          "D"
         ]
       },
       {
