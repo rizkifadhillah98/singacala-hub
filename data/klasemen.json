@@ -8,20 +8,20 @@
         "klub": "PSMS MEDAN",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/1.png",
         "catatanPenalti": 0,
-        "main": 13,
+        "main": 14,
         "menang": 9,
         "seri": 3,
-        "kalah": 1,
+        "kalah": 2,
         "gf": 33,
-        "ga": 10,
-        "gd": 23,
+        "ga": 11,
+        "gd": 22,
         "poin": 30,
         "form": [
+          "L",
           "W",
           "W",
           "W",
-          "D",
-          "W"
+          "D"
         ]
       },
       {
@@ -134,20 +134,20 @@
         "klub": "PERSIRAJA BANDA ACEH",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/4.png",
         "catatanPenalti": -1,
-        "main": 13,
-        "menang": 4,
+        "main": 14,
+        "menang": 5,
         "seri": 3,
         "kalah": 6,
-        "gf": 15,
+        "gf": 16,
         "ga": 20,
-        "gd": -5,
-        "poin": 14,
+        "gd": -4,
+        "poin": 17,
         "form": [
+          "W",
           "W",
           "D",
           "L",
-          "D",
-          "L"
+          "D"
         ]
       },
       {
