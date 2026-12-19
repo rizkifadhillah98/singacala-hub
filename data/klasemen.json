@@ -68,6 +68,27 @@
       },
       {
         "posisi": 4,
+        "klub": "PERSIKAD",
+        "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/2208194.png",
+        "catatanPenalti": 0,
+        "main": 14,
+        "menang": 7,
+        "seri": 1,
+        "kalah": 6,
+        "gf": 23,
+        "ga": 21,
+        "gd": 2,
+        "poin": 22,
+        "form": [
+          "W",
+          "L",
+          "L",
+          "L",
+          "W"
+        ]
+      },
+      {
+        "posisi": 5,
         "klub": "SEMEN PADANG FC",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/5.png",
         "catatanPenalti": -1,
@@ -88,7 +109,7 @@
         ]
       },
       {
-        "posisi": 5,
+        "posisi": 6,
         "klub": "SUMSEL UNITED",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/2409089.png",
         "catatanPenalti": -1,
@@ -106,27 +127,6 @@
           "W",
           "D",
           "L"
-        ]
-      },
-      {
-        "posisi": 6,
-        "klub": "PERSIKAD",
-        "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/2208194.png",
-        "catatanPenalti": 0,
-        "main": 13,
-        "menang": 6,
-        "seri": 1,
-        "kalah": 6,
-        "gf": 18,
-        "ga": 21,
-        "gd": -3,
-        "poin": 19,
-        "form": [
-          "L",
-          "L",
-          "L",
-          "W",
-          "W"
         ]
       },
       {
@@ -197,20 +197,20 @@
         "klub": "PERSIKU KUDUS",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/49.png",
         "catatanPenalti": -2,
-        "main": 13,
+        "main": 14,
         "menang": 1,
         "seri": 1,
-        "kalah": 11,
+        "kalah": 12,
         "gf": 10,
-        "ga": 40,
-        "gd": -30,
+        "ga": 45,
+        "gd": -35,
         "poin": 2,
         "form": [
           "L",
           "L",
           "L",
-          "W",
-          "L"
+          "L",
+          "W"
         ]
       }
     ]
@@ -224,18 +224,18 @@
         "klub": "KENDAL TORNADO FC",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/2408179.png",
         "catatanPenalti": -1,
-        "main": 13,
-        "menang": 8,
+        "main": 14,
+        "menang": 9,
         "seri": 5,
         "kalah": 0,
-        "gf": 34,
+        "gf": 38,
         "ga": 10,
-        "gd": 24,
-        "poin": 28,
+        "gd": 28,
+        "poin": 31,
         "form": [
           "W",
-          "D",
           "W",
+          "D",
           "W",
           "W"
         ]
@@ -263,6 +263,27 @@
       },
       {
         "posisi": 3,
+        "klub": "PERSELA LAMONGAN",
+        "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/31.png",
+        "catatanPenalti": -1,
+        "main": 14,
+        "menang": 7,
+        "seri": 4,
+        "kalah": 3,
+        "gf": 27,
+        "ga": 16,
+        "gd": 11,
+        "poin": 24,
+        "form": [
+          "D",
+          "L",
+          "D",
+          "W",
+          "W"
+        ]
+      },
+      {
+        "posisi": 4,
         "klub": "PS BARITO PUTERA",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/133.png",
         "catatanPenalti": 0,
@@ -280,27 +301,6 @@
           "W",
           "W",
           "D"
-        ]
-      },
-      {
-        "posisi": 4,
-        "klub": "PERSELA LAMONGAN",
-        "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/31.png",
-        "catatanPenalti": -1,
-        "main": 13,
-        "menang": 7,
-        "seri": 3,
-        "kalah": 3,
-        "gf": 27,
-        "ga": 16,
-        "gd": 11,
-        "poin": 23,
-        "form": [
-          "L",
-          "D",
-          "W",
-          "W",
-          "L"
         ]
       },
       {
@@ -329,20 +329,20 @@
         "klub": "DE RED FC",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/2409314.png",
         "catatanPenalti": 0,
-        "main": 13,
+        "main": 14,
         "menang": 5,
-        "seri": 4,
+        "seri": 5,
         "kalah": 4,
         "gf": 21,
         "ga": 14,
         "gd": 7,
-        "poin": 19,
+        "poin": 20,
         "form": [
+          "D",
           "W",
           "W",
           "L",
-          "D",
-          "W"
+          "D"
         ]
       },
       {
@@ -350,19 +350,19 @@
         "klub": "DELTRAS FC",
         "logo": "https://assets.ileague.id/uploads/images/logo/96/h/50/35.png",
         "catatanPenalti": 0,
-        "main": 13,
+        "main": 14,
         "menang": 4,
         "seri": 5,
-        "kalah": 4,
+        "kalah": 5,
         "gf": 20,
-        "ga": 20,
-        "gd": 0,
+        "ga": 24,
+        "gd": -4,
         "poin": 17,
         "form": [
           "L",
-          "D",
-          "D",
           "L",
+          "D",
+          "D",
           "L"
         ]
       },
